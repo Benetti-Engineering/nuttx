@@ -39,6 +39,83 @@
 
 #include "board_common.h"
 
+#ifdef HAVE_RTC_DRIVER
+#  include <nuttx/timers/rtc.h>
+#  include "stm32_rtc.h"
+#endif
+
+#ifdef HAVE_CAPTURE
+#  include <errno.h>
+#  include <nuttx/timers/capture.h>
+#  include "stm32_capture.h"
+#endif
+
+/****************************************************************************
+ * Private Functions
+ ****************************************************************************/
+
+/****************************************************************************
+ * Name: stm32_capture_setup
+ *
+ * Description:
+ *   Initialize and register the capture drivers of the timers that are
+ *   configured for capture.  They are registered as /dev/cap0, /dev/cap1,
+ *   etc. in the order of the timer numbers.
+ *
+ * Returned Value:
+ *   Zero (OK) on success; a negated errno value on failure.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_CAPTURE
+static int stm32_capture_setup(void)
+{
+  struct cap_lowerhalf_s *lower[] =
+    {
+#ifdef CONFIG_STM32_TIM1_CAP
+      stm32_cap_initialize(1),
+#endif
+#ifdef CONFIG_STM32_TIM2_CAP
+      stm32_cap_initialize(2),
+#endif
+#ifdef CONFIG_STM32_TIM3_CAP
+      stm32_cap_initialize(3),
+#endif
+#ifdef CONFIG_STM32_TIM4_CAP
+      stm32_cap_initialize(4),
+#endif
+#ifdef CONFIG_STM32_TIM5_CAP
+      stm32_cap_initialize(5),
+#endif
+#ifdef CONFIG_STM32_TIM8_CAP
+      stm32_cap_initialize(8),
+#endif
+#ifdef CONFIG_STM32_TIM12_CAP
+      stm32_cap_initialize(12),
+#endif
+#ifdef CONFIG_STM32_TIM15_CAP
+      stm32_cap_initialize(15),
+#endif
+    };
+
+  size_t count = sizeof(lower) / sizeof(lower[0]);
+  size_t i;
+
+  for (i = 0; i < count; i++)
+    {
+      if (lower[i] == NULL)
+        {
+          syslog(LOG_ERR, "ERROR: Failed to initialize a capture timer\n");
+          return -ENODEV;
+        }
+    }
+
+  /* This will register "/dev/cap0" ... "/dev/cap<count-1>" */
+
+  return cap_register_multiple("/dev/cap", lower, count);
+}
+#endif /* HAVE_CAPTURE */
+
 /****************************************************************************
  * Public Functions
  ****************************************************************************/
@@ -94,6 +171,86 @@ int stm32_bringup(void)
   board_button_initialize();
 #endif
 #endif /* CONFIG_INPUT_BUTTONS */
+
+#ifdef HAVE_RTC_DRIVER
+  /* Register the RTC driver as /dev/rtc0 */
+
+  ret = rtc_initialize(0, stm32_rtc_lowerhalf());
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: rtc_initialize() failed: %d\n", ret);
+    }
+#endif
+
+#ifdef CONFIG_ADC
+  /* Register the ADC drivers as /dev/adc0 (ADC1) and /dev/adc1 (ADC2) */
+
+  ret = stm32_adc_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_adc_setup() failed: %d\n", ret);
+    }
+#endif
+
+#ifdef CONFIG_DAC
+  /* Register the DAC driver as /dev/dac0 */
+
+  ret = stm32_dac_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_dac_setup() failed: %d\n", ret);
+    }
+#endif
+
+#ifdef CONFIG_STM32_DTS
+  /* Register the temperature sensor as /dev/uorb/sensor_temp0 */
+
+  ret = stm32_dts_setup(0);
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_dts_setup() failed: %d\n", ret);
+    }
+#endif
+
+#ifdef CONFIG_STM32_SPI
+  /* Initialize the SPI buses and their chip select pins */
+
+  stm32_spiinitialize();
+
+#ifdef CONFIG_SPI_DRIVER
+  stm32_spiregister();
+#endif
+#endif
+
+#ifdef CONFIG_PWM
+  /* Initialize PWM and register the PWM devices */
+
+  ret = stm32_pwm_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_pwm_setup() failed: %d\n", ret);
+    }
+#endif
+
+#ifdef HAVE_CAPTURE
+  /* Initialize the capture drivers and register them as /dev/capN */
+
+  ret = stm32_capture_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_capture_setup() failed: %d\n", ret);
+    }
+#endif
+
+#ifdef HAVE_SDMMC
+  /* Initialize the SDMMC1 slot and register it as /dev/mmcsd0 */
+
+  ret = stm32_sdmmc_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_sdmmc_setup() failed: %d\n", ret);
+    }
+#endif
 
   UNUSED(ret);
   return OK;

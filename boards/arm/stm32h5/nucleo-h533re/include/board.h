@@ -223,19 +223,252 @@
 
 /* Alternate function pin selections ****************************************/
 
-/* USART2 GPIOs *************************************************************/
+/* The pin assignments below follow the default solder bridge configuration
+ * of the MB1814 board.  Signals are named after the ARDUINO(R) Uno V3 (Dx,
+ * Ax) and ST morpho (CN7, CN10) connectors that expose them.  Several
+ * functions share a pin, so not all of them can be enabled at the same time:
+ *
+ *   PA5         LD2, SPI1_SCK, DAC1_OUT2
+ *   PB6, PB7    I2C1, LPUART1, TIM4 capture, FDCAN1_TX (PB7)
+ *   PB3         TIM2_CH2, I2C2_SDA
+ *   PB10        I2C2_SCL, OCTOSPI1_NCS
+ *   PB14, PB15  USART1, SPI2, TIM12_CH1 (PB14)
+ *   PA0, PA1    ADC1, SPI4, OCTOSPI1_IO3 (PA1)
+ *   PB0, PB1    ADC1, OCTOSPI1_IO1/IO0
+ *   PC0, PC1    ADC1, SPI4
+ *   PC6         USART6_TX, TIM8_CH1
+ *   PC9         SPI1 CS, I2C3_SDA, SDMMC1_D1
+ *   PC10..PC12  USART3, UART4, UART5_TX, SPI3, SDMMC1, TIM15_CH1 (PC12)
+ *   PD2         UART5_RX, SPI3 CS, SDMMC1_CMD
+ */
 
-/* USART2 (Nucleo Virtual Console) */
+/* USART2 (Nucleo Virtual Console): connected to the on-board ST-LINK */
 
 #define GPIO_USART2_RX   GPIO_USART2_RX_1    /* PA3 */
 #define GPIO_USART2_TX   GPIO_USART2_TX_1    /* PA2 */
 
-/* I2C1 GPIOs ***************************************************************/
+/* USART1: Arduino D0 (RX) and D1 (TX) */
 
-/* I2C1 on Arduino D15 (SCL) and D14 (SDA) */
+#define GPIO_USART1_RX   GPIO_USART1_RX_3    /* PB15 */
+#define GPIO_USART1_TX   GPIO_USART1_TX_4    /* PB14 */
+
+/* USART3: ST morpho CN7-1 (TX) and CN7-2 (RX) */
+
+#define GPIO_USART3_TX   GPIO_USART3_TX_2    /* PC10 */
+#define GPIO_USART3_RX   GPIO_USART3_RX_3    /* PC11 */
+
+/* UART4: ST morpho CN7-1 (TX) and CN7-2 (RX) */
+
+#define GPIO_UART4_TX    GPIO_UART4_TX_4     /* PC10 */
+#define GPIO_UART4_RX    GPIO_UART4_RX_4     /* PC11 */
+
+/* UART5: ST morpho CN7-3 (TX) and CN7-4 (RX) */
+
+#define GPIO_UART5_TX    GPIO_UART5_TX_4     /* PC12 */
+#define GPIO_UART5_RX    GPIO_UART5_RX_4     /* PD2 */
+
+/* USART6: Arduino D9 (TX) and D8 (RX) */
+
+#define GPIO_USART6_TX   GPIO_USART6_TX_2    /* PC6 */
+#define GPIO_USART6_RX   GPIO_USART6_RX_2    /* PC7 */
+
+/* LPUART1: Arduino D15 (TX) and D14 (RX) */
+
+#define GPIO_LPUART1_TX  GPIO_LPUART1_TX_4   /* PB6 */
+#define GPIO_LPUART1_RX  GPIO_LPUART1_RX_2   /* PB7 */
+
+/* I2C1: Arduino D15 (SCL) and D14 (SDA) */
 
 #define GPIO_I2C1_SCL    GPIO_I2C1_SCL_1     /* PB6 */
 #define GPIO_I2C1_SDA    GPIO_I2C1_SDA_1     /* PB7 */
+
+/* I2C2: Arduino D6 (SCL) and D3 (SDA) */
+
+#define GPIO_I2C2_SCL    GPIO_I2C2_SCL_1     /* PB10 */
+#define GPIO_I2C2_SDA    GPIO_I2C2_SDA_1     /* PB3 */
+
+/* I2C3: Arduino D7 (SCL) and D10 (SDA) */
+
+#define GPIO_I2C3_SCL    GPIO_I2C3_SCL_1     /* PA8 */
+#define GPIO_I2C3_SDA    GPIO_I2C3_SDA_2     /* PC9 */
+
+/* SPI1: Arduino D13 (SCK), D12 (MISO), D11 (MOSI) and D10 (CS).  SCK shares
+ * PA5 with LD2, so the LED must not be used (CONFIG_ARCH_LEDS and
+ * CONFIG_USERLED disabled) when SPI1 is enabled.
+ */
+
+#define GPIO_SPI1_SCK    (GPIO_SPI1_SCK_1 | GPIO_SPEED_50MHZ)   /* PA5 */
+#define GPIO_SPI1_MISO   (GPIO_SPI1_MISO_1)                     /* PA6 */
+#define GPIO_SPI1_MOSI   (GPIO_SPI1_MOSI_1 | GPIO_SPEED_50MHZ)  /* PA7 */
+#define GPIO_SPI1_NSS    (GPIO_OUTPUT | GPIO_PUSHPULL | GPIO_SPEED_2MHZ | \
+                          GPIO_OUTPUT_SET | GPIO_PORTC | GPIO_PIN9)
+
+/* SPI2: ST morpho CN10-30 (SCK), CN10-28 (MISO), CN10-26 (MOSI) and
+ * CN10-16 (CS).  MISO and MOSI are also Arduino D1 and D0.
+ */
+
+#define GPIO_SPI2_SCK    (GPIO_SPI2_SCK_5 | GPIO_SPEED_50MHZ)   /* PB13 */
+#define GPIO_SPI2_MISO   (GPIO_SPI2_MISO_1)                     /* PB14 */
+#define GPIO_SPI2_MOSI   (GPIO_SPI2_MOSI_1 | GPIO_SPEED_50MHZ)  /* PB15 */
+#define GPIO_SPI2_NSS    (GPIO_OUTPUT | GPIO_PUSHPULL | GPIO_SPEED_2MHZ | \
+                          GPIO_OUTPUT_SET | GPIO_PORTB | GPIO_PIN12)
+
+/* SPI3: ST morpho CN7-1 (SCK), CN7-2 (MISO), CN7-3 (MOSI) and CN7-4 (CS) */
+
+#define GPIO_SPI3_SCK    (GPIO_SPI3_SCK_4 | GPIO_SPEED_50MHZ)   /* PC10 */
+#define GPIO_SPI3_MISO   (GPIO_SPI3_MISO_3)                     /* PC11 */
+#define GPIO_SPI3_MOSI   (GPIO_SPI3_MOSI_5 | GPIO_SPEED_50MHZ)  /* PC12 */
+#define GPIO_SPI3_NSS    (GPIO_OUTPUT | GPIO_PUSHPULL | GPIO_SPEED_2MHZ | \
+                          GPIO_OUTPUT_SET | GPIO_PORTD | GPIO_PIN2)
+
+/* SPI4: Arduino A0 (SCK), A5 (MISO), A4 (MOSI) and A1 (CS) */
+
+#define GPIO_SPI4_SCK    (GPIO_SPI4_SCK_1 | GPIO_SPEED_50MHZ)   /* PA0 */
+#define GPIO_SPI4_MISO   (GPIO_SPI4_MISO_2)                     /* PC0 */
+#define GPIO_SPI4_MOSI   (GPIO_SPI4_MOSI_2 | GPIO_SPEED_50MHZ)  /* PC1 */
+#define GPIO_SPI4_NSS    (GPIO_OUTPUT | GPIO_PUSHPULL | GPIO_SPEED_2MHZ | \
+                          GPIO_OUTPUT_SET | GPIO_PORTA | GPIO_PIN1)
+
+/* SPI kernel clocks: PLL1Q (125 MHz) for SPI1, SPI2 and SPI3.  PCLK2
+ * (250 MHz) is too fast for SPI4, which runs from the HSI kernel clock
+ * (32 MHz) instead.
+ */
+
+#define STM32_RCC_CCIPR3_SPI1SEL  RCC_CCIPR3_SPI1SEL_PLL1QCK
+#define STM32_RCC_CCIPR3_SPI2SEL  RCC_CCIPR3_SPI2SEL_PLL1QCK
+#define STM32_RCC_CCIPR3_SPI3SEL  RCC_CCIPR3_SPI3SEL_PLL1QCK
+#define STM32_RCC_CCIPR3_SPI4SEL  RCC_CCIPR3_SPI4SEL_HSIKERCK
+
+#define STM32_SPI1_FREQUENCY      STM32_PLL1Q_FREQUENCY
+#define STM32_SPI2_FREQUENCY      STM32_PLL1Q_FREQUENCY
+#define STM32_SPI3_FREQUENCY      STM32_PLL1Q_FREQUENCY
+#define STM32_SPI4_FREQUENCY      STM32_HSI_FREQUENCY
+
+/* ADC1: Arduino A0..A5 */
+
+#define GPIO_ADC1_INP0   GPIO_ADC1_INP0_0    /* PA0, A0 */
+#define GPIO_ADC1_INP1   GPIO_ADC1_INP1_0    /* PA1, A1 */
+#define GPIO_ADC1_INP5   GPIO_ADC1_INP5_0    /* PB1, A2 */
+#define GPIO_ADC1_INP9   GPIO_ADC1_INP9_0    /* PB0, A3 */
+#define GPIO_ADC1_INP11  GPIO_ADC1_INP11_0   /* PC1, A4 */
+#define GPIO_ADC1_INP10  GPIO_ADC1_INP10_0   /* PC0, A5 */
+
+/* ADC2: ST morpho CN10-34 (PC4) and CN10-6 (PC5) */
+
+#define GPIO_ADC2_INP4   GPIO_ADC2_INP4_0    /* PC4 */
+#define GPIO_ADC2_INP8   GPIO_ADC2_INP8_0    /* PC5 */
+
+/* ADC and DAC kernel clock.  The DAC needs HCLK; otherwise PLL2R (75 MHz)
+ * allows both ADCs to run at their maximum speed.
+ */
+
+#ifdef CONFIG_STM32_DAC1
+#  define STM32_RCC_CCIPR5_ADCDACSEL RCC_CCIPR5_ADCDACSEL_RCCHCLK
+#  define STM32_ADC_CLK_FREQUENCY    STM32_HCLK_FREQUENCY
+#else
+#  define STM32_RCC_CCIPR5_ADCDACSEL RCC_CCIPR5_ADCDACSEL_PLL2RCK
+#  define STM32_ADC_CLK_FREQUENCY    STM32_PLL2R_FREQUENCY
+#endif
+
+/* DAC1: DAC1_OUT2 on Arduino D13.  It shares PA5 with LD2 and SPI1_SCK.
+ * DAC1_OUT1 (PA4) is not used: PA4 is not routed to the Arduino headers.
+ */
+
+#define GPIO_DAC1_OUT2   GPIO_DAC1_OUT2_0    /* PA5 */
+
+/* Timers / PWM.  One output per timer is selected here.  The timers that
+ * are configured for PWM are registered as /dev/pwm0, /dev/pwm1, etc. in
+ * the order of the timer numbers.
+ *
+ *   TIM1_CH1   PA8   Arduino D7
+ *   TIM2_CH2   PB3   Arduino D3 (also SWO)
+ *   TIM3_CH1   PB4   Arduino D5
+ *   TIM8_CH1   PC6   Arduino D9
+ *   TIM12_CH1  PB14  Arduino D1
+ *   TIM15_CH1  PC12  ST morpho CN7-3
+ */
+
+#define GPIO_TIM1_CH1OUT   GPIO_TIM1_CH1OUT_1   /* PA8 */
+#define GPIO_TIM2_CH2OUT   GPIO_TIM2_CH2OUT_2   /* PB3 */
+#define GPIO_TIM3_CH1OUT   GPIO_TIM3_CH1OUT_2   /* PB4 */
+#define GPIO_TIM8_CH1OUT   GPIO_TIM8_CH1OUT_2   /* PC6 */
+#define GPIO_TIM12_CH1OUT  GPIO_TIM12_CH1OUT_1  /* PB14 */
+#define GPIO_TIM15_CH1OUT  GPIO_TIM15_CH1OUT_2  /* PC12 */
+
+/* TIM4 capture (PWM input) on Arduino D15 (CH1) and D14 (CH2).  The capture
+ * driver measures the signal on the pin of the selected channel
+ * (CONFIG_STM32_TIM4_CHANNEL, 1 by default).
+ */
+
+#define GPIO_TIM4_CH1IN  GPIO_TIM4_CH1IN_1  /* PB6 */
+#define GPIO_TIM4_CH2IN  GPIO_TIM4_CH2IN_1  /* PB7 */
+
+/* FDCAN.  There is no CAN transceiver on the board; an external one must
+ * be connected.
+ *
+ *   FDCAN1_RX  PB8   ST morpho CN10-36
+ *   FDCAN1_TX  PB7   Arduino D14
+ *   FDCAN2_RX  PB12  ST morpho CN10-16
+ *   FDCAN2_TX  PB13  ST morpho CN10-30
+ */
+
+#define STM32_FDCAN_FREQUENCY      STM32_PLL1Q_FREQUENCY
+#define STM32_RCC_CCIPR5_FDCANSEL  RCC_CCIPR5_FDCANSEL_PLL1QCK
+
+#define GPIO_FDCAN1_RX   GPIO_FDCAN1_RX_2    /* PB8 */
+#define GPIO_FDCAN1_TX   GPIO_FDCAN1_TX_2    /* PB7 */
+#define GPIO_FDCAN2_RX   GPIO_FDCAN2_RX_3    /* PB12 */
+#define GPIO_FDCAN2_TX   GPIO_FDCAN2_TX_4    /* PB13 */
+
+/* OCTOSPI1 used in Quad-SPI mode.  There is no flash on the board; an
+ * external one must be connected.
+ *
+ *   CLK  PB2   ST morpho CN10-22
+ *   NCS  PB10  Arduino D6
+ *   IO0  PB1   Arduino A2
+ *   IO1  PB0   Arduino A3
+ *   IO2  PC2   ST morpho CN7-35
+ *   IO3  PA1   Arduino A1
+ */
+
+#define GPIO_QSPI_SCK    (GPIO_OCTOSPI1_CLK_2 | GPIO_SPEED_50MHZ)
+#define GPIO_QSPI_CS     (GPIO_OCTOSPI1_NCS_3 | GPIO_SPEED_50MHZ)
+#define GPIO_QSPI_IO0    (GPIO_OCTOSPI1_IO0_1 | GPIO_SPEED_50MHZ)
+#define GPIO_QSPI_IO1    (GPIO_OCTOSPI1_IO1_1 | GPIO_SPEED_50MHZ)
+#define GPIO_QSPI_IO2    (GPIO_OCTOSPI1_IO2_2 | GPIO_SPEED_50MHZ)
+#define GPIO_QSPI_IO3    (GPIO_OCTOSPI1_IO3_1 | GPIO_SPEED_50MHZ)
+
+/* OCTOSPI1 kernel clock: HCLK */
+
+#define STM32_RCC_CCIPR4_OCTOSPI1SEL  RCC_CCIPR4_OCTOSPI1SEL_RCCHCLK4
+#define STM32_QSPI_FREQUENCY          STM32_HCLK_FREQUENCY
+
+/* SDMMC1 (4-bit).  There is no card slot on the board; an external one must
+ * be connected to the ST morpho connectors.
+ *
+ *   D0   PC8   CN10-33     D3   PC11  CN7-2
+ *   D1   PC9   CN10-17     CK   PC12  CN7-3
+ *   D2   PC10  CN7-1       CMD  PD2   CN7-4
+ */
+
+#define GPIO_SDMMC1_D0   (GPIO_SDMMC1_D0_3 | GPIO_SPEED_50MHZ | GPIO_PULLUP)
+#define GPIO_SDMMC1_D1   (GPIO_SDMMC1_D1_1 | GPIO_SPEED_50MHZ | GPIO_PULLUP)
+#define GPIO_SDMMC1_D2   (GPIO_SDMMC1_D2_1 | GPIO_SPEED_50MHZ | GPIO_PULLUP)
+#define GPIO_SDMMC1_D3   (GPIO_SDMMC1_D3_1 | GPIO_SPEED_50MHZ | GPIO_PULLUP)
+#define GPIO_SDMMC1_CK   (GPIO_SDMMC1_CK_1 | GPIO_SPEED_50MHZ)
+#define GPIO_SDMMC1_CMD  (GPIO_SDMMC1_CMD_2 | GPIO_SPEED_50MHZ | GPIO_PULLUP)
+
+/* SDMMC1 kernel clock: PLL1Q (125 MHz), the reset default.
+ *
+ *   SDMMC_CK = PLL1Q / (2 * CLKDIV)
+ *
+ * Initialization (400 kHz max): 125 MHz / (2 * 157) = 398 kHz
+ * Data transfer (25 MHz max):   125 MHz / (2 * 3)   = 20.8 MHz
+ */
+
+#define STM32_SDMMC_INIT_CLKDIV    (157 << STM32_SDMMC_CLKCR_CLKDIV_SHIFT)
+#define STM32_SDMMC_MMCXFR_CLKDIV  (3 << STM32_SDMMC_CLKCR_CLKDIV_SHIFT)
+#define STM32_SDMMC_SDXFR_CLKDIV   (3 << STM32_SDMMC_CLKCR_CLKDIV_SHIFT)
 
 /****************************************************************************
  * Public Data
