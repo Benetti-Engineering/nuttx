@@ -15,6 +15,69 @@ memory and 272KByte SRAM.
 Refer to the http://www.st.com website for further information about this
 board (search keyword: NUCLEO-H533RE)
 
+Peripheral Support
+==================
+
+The following peripherals of the STM32H533RE are supported by this board
+port.  The pin assignments are defined in ``include/board.h`` and follow
+the default solder bridge configuration of the board.
+
+==========  ==========================================  =====================
+Peripheral  Pins                                        Notes
+==========  ==========================================  =====================
+USART2      PA2 (TX), PA3 (RX)                          ST-LINK virtual COM
+USART1      PB14 (TX, D1), PB15 (RX, D0)
+USART3      PC10 (TX), PC11 (RX)                        ST morpho CN7
+UART4       PC10 (TX), PC11 (RX)                        ST morpho CN7
+UART5       PC12 (TX), PD2 (RX)                         ST morpho CN7
+USART6      PC6 (TX, D9), PC7 (RX, D8)
+LPUART1     PB6 (TX, D15), PB7 (RX, D14)
+I2C1        PB6 (SCL, D15), PB7 (SDA, D14)
+I2C2        PB10 (SCL, D6), PB3 (SDA, D3)
+I2C3        PA8 (SCL, D7), PC9 (SDA, D10)
+SPI1        PA5 (SCK, D13), PA6 (MISO, D12),            SCK shared with LD2
+            PA7 (MOSI, D11), PC9 (CS, D10)
+SPI2        PB13 (SCK), PB14 (MISO), PB15 (MOSI),       ST morpho CN10
+            PB12 (CS)
+SPI3        PC10 (SCK), PC11 (MISO), PC12 (MOSI),       ST morpho CN7
+            PD2 (CS)
+SPI4        PA0 (SCK, A0), PC0 (MISO, A5),
+            PC1 (MOSI, A4), PA1 (CS, A1)
+ADC1        PA0, PA1, PB1, PB0, PC1, PC0 (A0..A5)       ``/dev/adc0``
+ADC2        PC4, PC5                                    ``/dev/adc1``
+DAC1        PA5 (OUT2, D13)                             Shared with LD2
+DTS         Internal                                    Die temperature
+TIM1 PWM    PA8 (CH1, D7)
+TIM2 PWM    PB3 (CH2, D3)
+TIM3 PWM    PB4 (CH1, D5)
+TIM8 PWM    PC6 (CH1, D9)
+TIM12 PWM   PB14 (CH1, D1)
+TIM15 PWM   PC12 (CH1)
+TIM4 CAP    PB6 (CH1, D15), PB7 (CH2, D14)              ``/dev/cap0``
+FDCAN1      PB8 (RX), PB7 (TX, D14)                     External transceiver
+FDCAN2      PB12 (RX), PB13 (TX)                        External transceiver
+USB FS      PA11 (DM), PA12 (DP)                        Device mode
+OCTOSPI1    PB2 (CLK), PB10 (NCS), PB1 (IO0),           External flash,
+            PB0 (IO1), PC2 (IO2), PA1 (IO3)             Quad-SPI mode
+SDMMC1      PC8..PC11 (D0..D3), PC12 (CK), PD2 (CMD)    External card slot
+RTC         LSE                                         ``/dev/rtc0``
+RNG         Internal                                    ``/dev/random``
+IWDG        Internal                                    ``/dev/watchdog0``
+WWDG        Internal                                    ``/dev/watchdog1``
+==========  ==========================================  =====================
+
+The timers configured for PWM are registered as ``/dev/pwm0``,
+``/dev/pwm1``, etc. in the order of the timer numbers.
+
+Several functions share a pin, so not all of them can be enabled at the
+same time.  In particular, LD2 shares PA5 with SPI1_SCK and DAC1_OUT2:
+``CONFIG_ARCH_LEDS`` and ``CONFIG_USERLED`` must be disabled when SPI1 or
+the DAC are used.
+
+There is no CAN transceiver, external flash or SD card slot on the board.
+FDCAN, OCTOSPI1 and SDMMC1 require external hardware connected to the pins
+listed above.
+
 Configurations
 ==============
 
@@ -23,6 +86,78 @@ nsh
 
 Configures the NuttShell (nsh) located at apps/examples/nsh. This
 configuration enables a serial console on USART2 (Nucleo Virtual Console).
+
+adc
+---
+
+NSH with ADC1 sampling the six Arduino analog inputs A0..A5.  The samples
+can be read with the ``adc`` example.
+
+buttons
+-------
+
+NSH with the user button B1 registered as ``/dev/buttons``.  It can be
+tested with the ``buttons`` example.
+
+capture
+-------
+
+NSH with TIM4 configured as a capture (PWM input) timer on Arduino D15
+(PB6).  The frequency and duty cycle of the input signal can be read with
+the ``cap`` example.
+
+dac
+---
+
+NSH with DAC1 channel 2 on Arduino D13 (PA5).  The output can be set with
+the ``dac`` example.  LD2 is not used in this configuration.
+
+dts
+---
+
+NSH with the internal digital temperature sensor registered as a uORB
+topic.  It can be read with ``sensortest temp0``.
+
+fdcan1
+------
+
+NSH with FDCAN1 in internal loopback mode, which does not need a CAN
+transceiver.  It can be tested with the ``can`` example.
+
+pwm
+---
+
+NSH with TIM3 channel 1 generating a PWM signal on Arduino D5 (PB4).  It
+can be tested with the ``pwm`` example.
+
+rng
+---
+
+NSH with the hardware random number generator registered as
+``/dev/random``.  It can be tested with the ``rand`` example.
+
+rtc
+---
+
+NSH with the RTC clocked by the LSE crystal.  The time can be read and set
+with the ``date`` command.
+
+spi
+---
+
+NSH with SPI1 on the Arduino connector registered as ``/dev/spi1``.  It can
+be tested with the ``spi`` tool.  LD2 is not used in this configuration.
+
+usbnsh
+------
+
+NSH with the console on a USB CDC/ACM device instead of USART2.
+
+watchdog
+--------
+
+NSH with the independent watchdog registered as ``/dev/watchdog0``.  It can
+be tested with the ``wdog`` example.
 
 iks01a2
 -------
