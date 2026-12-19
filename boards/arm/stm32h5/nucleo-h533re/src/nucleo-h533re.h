@@ -47,6 +47,22 @@
 #  undef HAVE_RTC_DRIVER
 #endif
 
+/* Check if we can support the SDMMC1 slot */
+
+#define HAVE_SDMMC            1
+
+#if !defined(CONFIG_STM32_SDMMC1) || !defined(CONFIG_MMCSD_SDIO)
+#  undef HAVE_SDMMC
+#endif
+
+/* Check if we can support the capture drivers */
+
+#define HAVE_CAPTURE          1
+
+#if !defined(CONFIG_CAPTURE) || !defined(CONFIG_STM32_TIMX_CAP)
+#  undef HAVE_CAPTURE
+#endif
+
 /* NUCLEO-H533RE GPIOs ******************************************************/
 
 /* LED  I/O  Color
@@ -97,6 +113,92 @@
  ****************************************************************************/
 
 int stm32_bringup(void);
+
+/****************************************************************************
+ * Name: stm32_spiinitialize
+ *
+ * Description:
+ *   Called to initialize the enabled SPI buses and to configure their chip
+ *   select GPIO pins.
+ *
+ ****************************************************************************/
+
+#ifdef CONFIG_STM32_SPI
+void stm32_spiinitialize(void);
+
+/****************************************************************************
+ * Name: stm32_spiregister
+ *
+ * Description:
+ *   Called to register the SPI character drivers (/dev/spiN) of the
+ *   initialized SPI buses.
+ *
+ ****************************************************************************/
+
+#ifdef CONFIG_SPI_DRIVER
+void stm32_spiregister(void);
+#endif
+#endif /* CONFIG_STM32_SPI */
+
+/****************************************************************************
+ * Name: stm32_adc_setup
+ *
+ * Description:
+ *   Initialize ADC and register the ADC driver.
+ *
+ ****************************************************************************/
+
+#ifdef CONFIG_ADC
+int stm32_adc_setup(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_dac_setup
+ *
+ * Description:
+ *   Initialize DAC and register the DAC driver.
+ *
+ ****************************************************************************/
+
+#ifdef CONFIG_DAC
+int stm32_dac_setup(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_dts_setup
+ *
+ * Description:
+ *   Initialize and register the digital temperature sensor driver.
+ *
+ ****************************************************************************/
+
+#ifdef CONFIG_STM32_DTS
+int stm32_dts_setup(int devno);
+#endif
+
+/****************************************************************************
+ * Name: stm32_pwm_setup
+ *
+ * Description:
+ *   Initialize PWM and register the PWM devices.
+ *
+ ****************************************************************************/
+
+#ifdef CONFIG_PWM
+int stm32_pwm_setup(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_sdmmc_setup
+ *
+ * Description:
+ *   Initialize the SDMMC1 slot and bind it to the MMC/SD driver.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_SDMMC
+int stm32_sdmmc_setup(void);
+#endif
 
 #endif /* __ASSEMBLY__ */
 #endif /* __BOARDS_ARM_STM32H5_NUCLEO_H533RE_SRC_NUCLEO_H533RE_H */
