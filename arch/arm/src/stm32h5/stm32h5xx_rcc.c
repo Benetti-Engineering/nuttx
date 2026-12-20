@@ -1173,6 +1173,12 @@ void stm32_stdclockconfig(void)
       regval |= RCC_CR_PLL3ON;
       putreg32(regval, STM32_RCC_CR);
 
+      /* Wait until PLL3 is ready */
+
+      while ((getreg32(STM32_RCC_CR) & RCC_CR_PLL3RDY) == 0)
+        {
+        }
+
 #ifdef STM32_PLLCFG_PLL3FRACR
       regval = STM32_PLLCFG_PLL3FRACR;
       putreg32(regval, STM32_RCC_PLL3FRACR);
