@@ -29,7 +29,8 @@
 
 #include <nuttx/config.h>
 
-#ifdef CONFIG_STM32_HAVE_IP_I2S_M3M4_V1
+#if defined(CONFIG_STM32_HAVE_IP_I2S_M3M4_V1) || \
+    defined(CONFIG_STM32_HAVE_IP_I2S_V3)
 
 #  include <nuttx/audio/i2s.h>
 
@@ -72,6 +73,6 @@ struct i2s_dev_s *stm32_i2sbus_initialize(int port);
 
 #  endif /* __ASSEMBLY__ */
 
-#endif /* CONFIG_STM32_HAVE_IP_I2S_M3M4_V1 */
+#endif /* CONFIG_STM32_HAVE_IP_I2S_M3M4_V1 || CONFIG_STM32_HAVE_IP_I2S_V3 */
 
 #endif /* __ARCH_ARM_SRC_COMMON_STM32_STM32_I2S_H */

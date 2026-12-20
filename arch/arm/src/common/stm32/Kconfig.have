@@ -798,6 +798,11 @@ config STM32_HAVE_I2SPLL
 config STM32_HAVE_IP_I2S_M3M4_V1
 	bool
 
+config STM32_HAVE_IP_I2S_V3
+	bool
+	---help---
+		I2S mode of the SPI v3 IP, driven through the GPDMA (STM32H5).
+
 config STM32_HAVE_SAI1
 	bool
 

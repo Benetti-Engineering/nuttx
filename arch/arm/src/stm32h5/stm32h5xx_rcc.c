@@ -397,13 +397,13 @@ static inline void rcc_enableapb1l(void)
   regval |= RCC_APB1LENR_WWDGEN;
 #endif
 
-#ifdef CONFIG_STM32_SPI2
+#if defined(CONFIG_STM32_SPI2) || defined(CONFIG_STM32_I2S2)
   /* Bit 14: SPI2 clock enable */
 
   regval |= RCC_APB1LENR_SPI2EN;
 #endif
 
-#ifdef CONFIG_STM32_SPI3
+#if defined(CONFIG_STM32_SPI3) || defined(CONFIG_STM32_I2S3)
   /* Bit 15: SPI3 clock enable */
 
   regval |= RCC_APB1LENR_SPI3EN;
@@ -576,7 +576,7 @@ static inline void rcc_enableapb2(void)
 
   regval = getreg32(STM32_RCC_APB2ENR);
 
-#ifdef CONFIG_STM32_SPI1
+#if defined(CONFIG_STM32_SPI1) || defined(CONFIG_STM32_I2S1)
   /* SPI1 clock enable */
 
   regval |= RCC_APB2ENR_SPI1EN;
