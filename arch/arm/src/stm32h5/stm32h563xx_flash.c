@@ -168,7 +168,7 @@ static struct stm32h5_flash_priv_s flash_bank1_priv =
 };
 static struct stm32h5_flash_priv_s flash_bank2_priv =
 {
-  .base    = STM32_FLASH_BANK2,
+  .base    = STM32_FLASH_BANK1 + H5_FLASH_BANKSIZE,
   .stblock = (H5_FLASH_NBLOCKS / 2),
   .stpage  = (H5_FLASH_NPAGES / 2),
 };
