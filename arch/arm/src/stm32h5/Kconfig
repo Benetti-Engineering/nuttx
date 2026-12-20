@@ -355,7 +355,7 @@ config STM32_SBS
 config STM32_EDATA
 	bool "Flash high-cycle data (EDATA) MTD driver"
 	default n
-	depends on STM32_STM32H563XX
+	depends on STM32_STM32H53XXX || STM32_STM32H563XX
 	select MTD
 	select STM32_SBS
 	---help---
