@@ -76,6 +76,10 @@ ifeq ($(CONFIG_STM32_I3C),y)
 CSRCS += stm32_i3c.c
 endif
 
+ifeq ($(CONFIG_STM32_I2S2)$(CONFIG_AUDIO_I2SCHAR),yy)
+CSRCS += stm32_i2schar.c
+endif
+
 DEPPATH += --dep-path board
 VPATH += :board
 CFLAGS += ${INCDIR_PREFIX}$(TOPDIR)$(DELIM)arch$(DELIM)$(CONFIG_ARCH)$(DELIM)src$(DELIM)board$(DELIM)board

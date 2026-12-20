@@ -106,6 +106,14 @@
 #  define HAVE_I3C            1
 #endif
 
+/* Check if we can register the I2S2 character device */
+
+#define HAVE_I2SCHAR          1
+
+#if !defined(CONFIG_STM32_I2S2) || !defined(CONFIG_AUDIO_I2SCHAR)
+#  undef HAVE_I2SCHAR
+#endif
+
 /* NUCLEO-H533RE GPIOs ******************************************************/
 
 /* LED  I/O  Color
@@ -301,6 +309,18 @@ int stm32_bbsram_setup(void);
 
 #ifdef HAVE_I3C
 int stm32_i3c_setup(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_i2schar_setup
+ *
+ * Description:
+ *   Register I2S2 as the I2S character device /dev/i2schar<minor>.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_I2SCHAR
+int stm32_i2schar_setup(int minor);
 #endif
 
 #endif /* __ASSEMBLY__ */
