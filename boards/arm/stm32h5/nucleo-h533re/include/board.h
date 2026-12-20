@@ -122,9 +122,10 @@
 #  define STM32_PLL3P_FREQUENCY   (STM32_VCO3_FRQ / 2)
 #endif
 
-/* Enable CLK48; get it from HSI48 */
+/* Enable CLK48; get it from HSI48.  The SAES needs the RNG kernel clock */
 
-#if defined(CONFIG_STM32_USBFS) || defined(CONFIG_STM32_RNG)
+#if defined(CONFIG_STM32_USBFS) || defined(CONFIG_STM32_RNG) || \
+    defined(CONFIG_STM32_SAES)
 #  define STM32_USE_CLK48       1
 #endif
 
@@ -135,7 +136,7 @@
 #  define STM32_HSI48_SYNCSRC   SYNCSRC_NONE
 #endif
 
-#if defined(CONFIG_STM32_RNG)
+#if defined(CONFIG_STM32_RNG) || defined(CONFIG_STM32_SAES)
 #  define STM32_CLKRNG_SEL      RCC_CCIPR5_RNGSEL_HSI48KERCK
 #endif
 
