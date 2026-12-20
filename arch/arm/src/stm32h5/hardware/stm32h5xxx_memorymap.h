@@ -135,6 +135,7 @@
 /* AHB1 Base Addresses ******************************************************/
 
 #define STM32_MPC_WM_BKPRAM_BASE 0x40036400
+#define STM32_BKPSRAM_BASE       0x40036400
 #define STM32_GTZC1_BASE         0x40032400
 #define STM32_DCACHE_BASE        0x40031400
 #define STM32_ICACHE_BASE        0x40030400

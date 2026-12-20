@@ -188,7 +188,7 @@ static inline void rcc_enableahb1(void)
   regval |= RCC_AHB1ENR_TZSC1EN;
 #endif
 
-#ifdef CONFIG_STM32_BKPRAM
+#ifdef CONFIG_STM32_BKPSRAM
   /* BKPRAM clock enable */
 
   regval |= RCC_AHB1ENR_BKPRAMEN;

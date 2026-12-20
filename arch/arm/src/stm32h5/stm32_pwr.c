@@ -113,6 +113,49 @@ bool stm32_pwr_enablebkp(bool writable)
 }
 
 /****************************************************************************
+ * Name: stm32_pwr_enablebreg
+ *
+ * Description:
+ *   Enables or disables the backup regulator (PWR_BDCR BREN), which keeps
+ *   the backup SRAM content in Standby and VBAT modes.  The backup domain
+ *   must be writable.  When enabling, wait for BRRDY.
+ *
+ * Input Parameters:
+ *   region - True: enable the backup regulator
+ *
+ * Returned Value:
+ *   OK, or -ETIMEDOUT if the regulator did not become ready.
+ *
+ ****************************************************************************/
+
+int stm32_pwr_enablebreg(bool region)
+{
+  volatile int timeout;
+  uint32_t regval;
+
+  regval  = stm32h5_pwr_getreg(STM32_PWR_BDCR_OFFSET);
+  regval &= ~PWR_BDCR_BREN;
+  regval |= region ? PWR_BDCR_BREN : 0;
+  stm32h5_pwr_putreg(STM32_PWR_BDCR_OFFSET, regval);
+
+  if (region)
+    {
+      for (timeout = PWR_TIMEOUT; timeout > 0; timeout--)
+        {
+          if ((stm32h5_pwr_getreg(STM32_PWR_BDSR_OFFSET) &
+               PWR_BDSR_BRRDY) != 0)
+            {
+              return OK;
+            }
+        }
+
+      return -ETIMEDOUT;
+    }
+
+  return OK;
+}
+
+/****************************************************************************
  * Name stm32_pwr_adjustvcore
  *
  * Description:
