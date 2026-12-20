@@ -79,6 +79,10 @@ if(CONFIG_STM32_TIMX_CAP)
   endif()
 endif()
 
+if(CONFIG_STM32_BBSRAM)
+  list(APPEND SRCS stm32_bbsram.c)
+endif()
+
 # Required chip type specific files
 
 if(CONFIG_STM32_STM32H5XXXX)
