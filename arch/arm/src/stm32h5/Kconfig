@@ -173,6 +173,8 @@ config STM32_STM32H53XXX
 	select STM32_HAVE_SDMMC1
 	select STM32_HAVE_ICACHE_REMAP
 	select STM32_HAVE_BKPSRAM
+	select STM32_HAVE_I3C1
+	select STM32_HAVE_I3C2
 
 config STM32_STM32H56XXX
 	bool
@@ -365,5 +367,42 @@ config STM32_EDATA
 		MTD device for them.  EDATA is rated for many more erase cycles
 		than user flash, which makes it suitable for configuration storage
 		such as NVS (MTD_CONFIG_NVS).
+
+menu "I3C Configuration"
+	depends on STM32_I3C
+
+config STM32_I3C_SCL_FREQUENCY
+	int "I3C push-pull SCL frequency (Hz)"
+	default 12500000
+	range 100000 12500000
+	---help---
+		SCL frequency of I3C SDR push-pull transfers.
+
+config STM32_I3C_MIXED_BUS
+	bool "Mixed bus with legacy I2C targets"
+	default n
+	---help---
+		Configure the open-drain timing for legacy I2C targets on the
+		bus (mixed fast bus).  Required for I2C transfers through
+		/dev/i2cN.  Without it the bus is a pure I3C bus.
+
+config STM32_I3C_I2C_FREQUENCY
+	int "Legacy I2C SCL frequency (Hz)"
+	default 400000
+	range 100000 1000000
+	depends on STM32_I3C_MIXED_BUS
+	---help---
+		SCL frequency of legacy I2C transfers and of the open-drain
+		phases on a mixed bus.  All fields of I3C_TIMINGR0 are 8 bits, so
+		a fast kernel clock limits the lowest frequency (about 400 kHz
+		with a 125 MHz kernel clock, 1 MHz with 250 MHz).
+
+config STM32_I3C_TIMEOUT
+	int "Transfer timeout (ms)"
+	default 100
+	---help---
+		Maximum time to wait for the end of one frame.
+
+endmenu # I3C Configuration
 
 endif # ARCH_CHIP_STM32H5

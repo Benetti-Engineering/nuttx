@@ -56,6 +56,10 @@ if(CONFIG_STM32_HAVE_HSI48)
   list(APPEND SRCS stm32_hsi48.c)
 endif()
 
+if(CONFIG_STM32_I3C)
+  list(APPEND SRCS stm32_i3c.c)
+endif()
+
 if(CONFIG_STM32_USBFS)
   list(APPEND SRCS stm32_usbfs.c)
 endif()
