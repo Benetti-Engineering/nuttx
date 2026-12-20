@@ -70,6 +70,9 @@ OCTOSPI1    PB2 (CLK), PB10 (NCS), PB1 (IO0),           External flash,
 SDMMC1      PC8..PC11 (D0..D3), PC12 (CK), PD2 (CMD)    External card slot
 FLASH       Internal                                    ``/dev/progmem0``
 EDATA       Internal                                    ``/dev/edata0``
+DCMI        PC6, PC7, PC8, PC9, PC11, PB6, PB8, PB4     Camera module, see
+            (D0..D7), PA6 (PIXCLK), PA4 (HSYNC),        ``camera``
+            PB7 (VSYNC), PA8 (MCO1, XCLK)
 RTC         LSE                                         ``/dev/rtc0``
 BKPSRAM     Internal (2 KB backup SRAM)                 ``/dev/bbsram0..1``
 RNG         Internal                                    ``/dev/random``
@@ -114,6 +117,56 @@ buttons
 
 NSH with the user button B1 registered as ``/dev/buttons``.  It can be
 tested with the ``buttons`` example.
+
+camera
+------
+
+NSH with the DCMI and an OV2640 camera module
+(``CONFIG_VIDEO_OV2640_SENSOR``) registered with the V4L2 capture driver
+as ``/dev/video``.  The control bus
+of the sensor is I2C2: the I2C1 pins on the connectors are DCMI pins.  The
+input clock of the module is MCO1 on PA8 (HSI / 2 = 16 MHz).  A GC0308
+module (``CONFIG_VIDEO_GC0308``, QVGA) can be used instead of the OV2640.
+
+=============  ======  =====================
+Module signal  Pin     Connector
+=============  ======  =====================
+D0             PC6     Arduino D9
+D1             PC7     Arduino D8
+D2             PC8     Arduino D2
+D3             PC9     Arduino D10
+D4             PC11    ST morpho CN7-2
+D5             PB6     Arduino D15
+D6             PB8     ST morpho CN10
+D7             PB4     Arduino D5
+PCLK           PA6     Arduino D12
+VSYNC          PB7     Arduino D14
+HREF (HSYNC)   PA4     None, see below
+XCLK           PA8     Arduino D7
+SIOC (SCL)     PB10    Arduino D6
+SIOD (SDA)     PB3     Arduino D3
+RESET          -       3V3 (inactive)
+PWDN           -       GND (powered up)
+3V3, GND       -       3V3, GND
+=============  ======  =====================
+
+PA4 is the only HSYNC pin of the LQFP64 package and it is not on the
+ARDUINO or ST morpho connectors: it must be wired by hand to the MCU pin.
+The DCMI pins are also used by USART6, SPI1, I2C1, I2C3, LPUART1, SDMMC1,
+FDCAN1 and some timer channels (see ``include/board.h``), which cannot be
+used at the same time.
+
+Each frame goes to SRAM by GPDMA.  A raw frame of more than 65532 bytes
+is moved in several DMA blocks of whole lines, and a JPEG frame must fit
+one block of 65532 bytes.  With 272 KB of SRAM, one QVGA (320x240) buffer
+in RGB565 or YUV 4:2:2 (150 KB) fits, or a few QQVGA (160x120) buffers;
+JPEG is the way to capture larger images.  The ``camera`` example is not
+included: it asks for three QVGA RGB565 buffers and a 512 KB JPEG buffer,
+which do not fit.  An application for this board must use fewer or smaller
+buffers.  When ``CONFIG_EXAMPLES_CAMERA`` is enabled, the board does not
+create ``/dev/video``, as the example creates it.
+
+This configuration was only built, not tested on hardware.
 
 capture
 -------
