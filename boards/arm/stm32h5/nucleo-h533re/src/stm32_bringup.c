@@ -283,6 +283,16 @@ int stm32_bringup(void)
     }
 #endif
 
+#ifdef HAVE_BBSRAM
+  /* Register the backup SRAM files */
+
+  ret = stm32_bbsram_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_bbsram_setup() failed: %d\n", ret);
+    }
+#endif
+
   UNUSED(ret);
   return OK;
 }

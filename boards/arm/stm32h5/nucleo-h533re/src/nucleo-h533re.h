@@ -84,6 +84,14 @@
 #  undef HAVE_USBHOST
 #endif
 
+/* Check if we can register the backup SRAM files */
+
+#define HAVE_BBSRAM           1
+
+#if !defined(CONFIG_STM32_BBSRAM)
+#  undef HAVE_BBSRAM
+#endif
+
 /* Check if we can support the capture drivers */
 
 #define HAVE_CAPTURE          1
@@ -263,6 +271,18 @@ int stm32_w25qxxxjv_setup(void);
 
 #ifdef HAVE_USBHOST
 int stm32_usbhost_initialize(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_bbsram_setup
+ *
+ * Description:
+ *   Register the backup SRAM files /dev/bbsram0 and /dev/bbsram1.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_BBSRAM
+int stm32_bbsram_setup(void);
 #endif
 
 #endif /* __ASSEMBLY__ */
