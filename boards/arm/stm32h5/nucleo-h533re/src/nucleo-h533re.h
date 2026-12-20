@@ -55,6 +55,19 @@
 #  undef HAVE_SDMMC
 #endif
 
+/* Check if we can register the internal flash MTD devices */
+
+#define HAVE_PROGMEM_MTD      1
+
+#if !defined(CONFIG_STM32_PROGMEM) || !defined(CONFIG_MTD_PROGMEM) || \
+    !defined(CONFIG_MTD_PARTITION)
+#  undef HAVE_PROGMEM_MTD
+#endif
+
+#if defined(HAVE_PROGMEM_MTD) || defined(CONFIG_STM32_EDATA)
+#  define HAVE_FLASH_MTD      1
+#endif
+
 /* Check if we can support the capture drivers */
 
 #define HAVE_CAPTURE          1
@@ -198,6 +211,18 @@ int stm32_pwm_setup(void);
 
 #ifdef HAVE_SDMMC
 int stm32_sdmmc_setup(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_flash_setup
+ *
+ * Description:
+ *   Register the internal flash MTD devices (/dev/progmem0, /dev/edata0).
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_FLASH_MTD
+int stm32_flash_setup(void);
 #endif
 
 #endif /* __ASSEMBLY__ */
