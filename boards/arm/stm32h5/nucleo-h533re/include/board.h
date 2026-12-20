@@ -247,25 +247,45 @@
 #define GPIO_USART2_RX   GPIO_USART2_RX_1    /* PA3 */
 #define GPIO_USART2_TX   GPIO_USART2_TX_1    /* PA2 */
 
-/* USART1: Arduino D0 (RX) and D1 (TX) */
+/* USART1: Arduino D0 (RX) and D1 (TX).  The RS-485 driver enable output
+ * is on Arduino D2, as on RS-485 shields.
+ */
 
 #define GPIO_USART1_RX   GPIO_USART1_RX_3    /* PB15 */
 #define GPIO_USART1_TX   GPIO_USART1_TX_4    /* PB14 */
+#define GPIO_USART1_RS485_DIR (GPIO_OUTPUT | GPIO_PUSHPULL | \
+                               GPIO_SPEED_50MHZ | GPIO_OUTPUT_CLEAR | \
+                               GPIO_PORTC | GPIO_PIN8)
 
-/* USART3: ST morpho CN7-1 (TX) and CN7-2 (RX) */
+/* USART3: ST morpho CN7-1 (TX), CN7-2 (RX), CN10-30 (CTS) and CN10-28
+ * (RTS).  In RS-485 mode the RTS pin is the driver enable output instead.
+ */
 
-#define GPIO_USART3_TX   GPIO_USART3_TX_2    /* PC10 */
-#define GPIO_USART3_RX   GPIO_USART3_RX_3    /* PC11 */
+#define GPIO_USART3_TX   GPIO_USART3_TX_2      /* PC10 */
+#define GPIO_USART3_RX   GPIO_USART3_RX_3      /* PC11 */
+#define GPIO_USART3_CTS  GPIO_USART3_CTS_1     /* PB13 */
+#define GPIO_USART3_RTS  GPIO_USART3_RTS_DE_1  /* PB14 */
+#define GPIO_USART3_RS485_DIR (GPIO_OUTPUT | GPIO_PUSHPULL | \
+                               GPIO_SPEED_50MHZ | GPIO_OUTPUT_CLEAR | \
+                               GPIO_PORTB | GPIO_PIN14)
 
-/* UART4: ST morpho CN7-1 (TX) and CN7-2 (RX) */
+/* UART4: ST morpho CN7-1 (TX), CN7-2 (RX), CN7-34 (CTS) and CN7-17
+ * (RTS)
+ */
 
-#define GPIO_UART4_TX    GPIO_UART4_TX_4     /* PC10 */
-#define GPIO_UART4_RX    GPIO_UART4_RX_4     /* PC11 */
+#define GPIO_UART4_TX    GPIO_UART4_TX_4      /* PC10 */
+#define GPIO_UART4_RX    GPIO_UART4_RX_4      /* PC11 */
+#define GPIO_UART4_CTS   GPIO_UART4_CTS_1     /* PB0 */
+#define GPIO_UART4_RTS   GPIO_UART4_RTS_DE_1  /* PA15 */
 
-/* UART5: ST morpho CN7-3 (TX) and CN7-4 (RX) */
+/* UART5: ST morpho CN7-3 (TX), CN7-4 (RX), CN10-17 (CTS) and CN10-33
+ * (RTS)
+ */
 
-#define GPIO_UART5_TX    GPIO_UART5_TX_4     /* PC12 */
-#define GPIO_UART5_RX    GPIO_UART5_RX_4     /* PD2 */
+#define GPIO_UART5_TX    GPIO_UART5_TX_4      /* PC12 */
+#define GPIO_UART5_RX    GPIO_UART5_RX_4      /* PD2 */
+#define GPIO_UART5_CTS   GPIO_UART5_CTS_1     /* PC9 */
+#define GPIO_UART5_RTS   GPIO_UART5_RTS_DE_1  /* PC8 */
 
 /* USART6: Arduino D9 (TX) and D8 (RX) */
 
