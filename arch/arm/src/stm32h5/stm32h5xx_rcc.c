@@ -286,11 +286,11 @@ static inline void rcc_enableahb2(void)
 #ifdef CONFIG_STM32_HASH
   /* Hash module enable */
 
-  regval |= RCC_AHB2ENR_HASHEN
+  regval |= RCC_AHB2ENR_HASHEN;
 #endif
 
-#ifdef CONFIG_STM32_RNG
-  /* Random number generator clock enable */
+#if defined(CONFIG_STM32_RNG) || defined(CONFIG_STM32_SAES)
+  /* Random number generator clock enable (the SAES also uses the RNG) */
 
   regval |= RCC_AHB2ENR_RNGEN;
 #endif
