@@ -252,6 +252,16 @@ int stm32_bringup(void)
     }
 #endif
 
+#ifdef HAVE_FLASH_MTD
+  /* Register the internal flash MTD devices */
+
+  ret = stm32_flash_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_flash_setup() failed: %d\n", ret);
+    }
+#endif
+
   UNUSED(ret);
   return OK;
 }

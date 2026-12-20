@@ -23,3 +23,28 @@
 # For a description of the syntax of this configuration file,
 # see the file kconfig-language.txt in the NuttX tools repository.
 #
+
+if ARCH_BOARD_NUCLEO_H533RE
+
+config NUCLEO_H533RE_PROGMEM_SIZE
+	int "Size of the internal flash MTD partition (KiB)"
+	default 64
+	range 8 256
+	depends on STM32_PROGMEM && MTD_PROGMEM && MTD_PARTITION
+	---help---
+		Size of the partition of the internal flash registered as
+		/dev/progmem0.  It ends at the end of the flash (or below the
+		EDATA sectors, if enabled) and must be a multiple of the 8 KiB
+		sector size.  The firmware image must stay below it.
+
+config NUCLEO_H533RE_EDATA_NSECTORS
+	int "Number of flash high-cycle data (EDATA) sectors"
+	default 8
+	range 1 8
+	depends on STM32_EDATA
+	---help---
+		Number of 6 KiB EDATA sectors registered as /dev/edata0.  They are
+		the last sectors of flash bank 2, which are no longer usable as
+		program flash.  Enabling EDATA reprograms the option bytes once.
+
+endif # ARCH_BOARD_NUCLEO_H533RE

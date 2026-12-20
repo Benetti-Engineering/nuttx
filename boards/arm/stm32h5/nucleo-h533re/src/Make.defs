@@ -56,6 +56,10 @@ ifeq ($(CONFIG_STM32_SDMMC1)$(CONFIG_MMCSD_SDIO),yy)
 CSRCS += stm32_sdmmc.c
 endif
 
+ifneq ($(CONFIG_STM32_PROGMEM)$(CONFIG_STM32_EDATA),)
+CSRCS += stm32_flash.c
+endif
+
 DEPPATH += --dep-path board
 VPATH += :board
 CFLAGS += ${INCDIR_PREFIX}$(TOPDIR)$(DELIM)arch$(DELIM)$(CONFIG_ARCH)$(DELIM)src$(DELIM)board$(DELIM)board

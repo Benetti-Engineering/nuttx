@@ -56,6 +56,10 @@ if(CONFIG_STM32_SDMMC1 AND CONFIG_MMCSD_SDIO)
   list(APPEND SRCS stm32_sdmmc.c)
 endif()
 
+if(CONFIG_STM32_PROGMEM OR CONFIG_STM32_EDATA)
+  list(APPEND SRCS stm32_flash.c)
+endif()
+
 target_sources(board PRIVATE ${SRCS})
 
 set_property(GLOBAL PROPERTY LD_SCRIPT "${NUTTX_BOARD_DIR}/scripts/flash.ld")
