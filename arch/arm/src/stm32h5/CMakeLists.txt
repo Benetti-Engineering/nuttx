@@ -80,6 +80,10 @@ if(CONFIG_STM32_PWM)
   list(APPEND SRCS stm32_pwm.c)
 endif()
 
+if(CONFIG_STM32_PKA)
+  list(APPEND SRCS stm32_pka.c)
+endif()
+
 if(CONFIG_STM32_TIMX_CAP)
   list(APPEND SRCS stm32_capture.c)
   if(CONFIG_CAPTURE)
