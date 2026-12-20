@@ -857,6 +857,9 @@ config STM32_HAVE_IP_AES_M0_V1
 config STM32_HAVE_IP_AES_M3M4_V1
 	bool
 
+config STM32_HAVE_IP_AES_H5
+	bool
+
 config STM32_HAVE_IP_CRYPTO_M3M4_V1
 	bool
 
