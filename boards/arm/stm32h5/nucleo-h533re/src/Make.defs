@@ -64,6 +64,10 @@ ifeq ($(CONFIG_STM32_QSPI1)$(CONFIG_MTD_W25QXXXJV),yy)
 CSRCS += stm32_w25q.c
 endif
 
+ifeq ($(CONFIG_STM32_USBFS_HOST)$(CONFIG_USBHOST),yy)
+CSRCS += stm32_usbhost.c
+endif
+
 DEPPATH += --dep-path board
 VPATH += :board
 CFLAGS += ${INCDIR_PREFIX}$(TOPDIR)$(DELIM)arch$(DELIM)$(CONFIG_ARCH)$(DELIM)src$(DELIM)board$(DELIM)board
