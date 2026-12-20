@@ -26,10 +26,14 @@ the default solder bridge configuration of the board.
 Peripheral  Pins                                        Notes
 ==========  ==========================================  =====================
 USART2      PA2 (TX), PA3 (RX)                          ST-LINK virtual COM
-USART1      PB14 (TX, D1), PB15 (RX, D0)
-USART3      PC10 (TX), PC11 (RX)                        ST morpho CN7
-UART4       PC10 (TX), PC11 (RX)                        ST morpho CN7
-UART5       PC12 (TX), PD2 (RX)                         ST morpho CN7
+USART1      PB14 (TX, D1), PB15 (RX, D0),               RS-485 DE optional
+            PC8 (DE, D2)
+USART3      PC10 (TX), PC11 (RX), PB13 (CTS),           ST morpho CN7/CN10
+            PB14 (RTS/DE)
+UART4       PC10 (TX), PC11 (RX), PB0 (CTS),            ST morpho CN7
+            PA15 (RTS)
+UART5       PC12 (TX), PD2 (RX), PC9 (CTS),             ST morpho CN7/CN10
+            PC8 (RTS)
 USART6      PC6 (TX, D9), PC7 (RX, D8)
 LPUART1     PB6 (TX, D15), PB7 (RX, D14)
 I2C1        PB6 (SCL, D15), PB7 (SDA, D14)
@@ -47,19 +51,20 @@ ADC1        PA0, PA1, PB1, PB0, PC1, PC0 (A0..A5)       ``/dev/adc0``
 ADC2        PC4, PC5                                    ``/dev/adc1``
 DAC1        PA5 (OUT2, D13)                             Shared with LD2
 DTS         Internal                                    Die temperature
-TIM1 PWM    PA8 (CH1, D7)
-TIM2 PWM    PB3 (CH2, D3)
-TIM3 PWM    PB4 (CH1, D5)
-TIM8 PWM    PC6 (CH1, D9)
-TIM12 PWM   PB14 (CH1, D1)
-TIM15 PWM   PC12 (CH1)
-TIM4 CAP    PB6 (CH1, D15), PB7 (CH2, D14)              ``/dev/cap0``
+TIM1..5     See the table in ``include/board.h``        ``/dev/pwmN``,
+TIM8                                                    ``/dev/capN``
+TIM12
+TIM15
+TIM6        Internal                                    ``/dev/timer6``
+LPTIM1      Internal                                    ``/dev/lptimer1``
 FDCAN1      PB8 (RX), PB7 (TX, D14)                     External transceiver
 FDCAN2      PB12 (RX), PB13 (TX)                        External transceiver
-USB FS      PA11 (DM), PA12 (DP)                        Device mode
+USB FS      PA11 (DM), PA12 (DP)                        Device or host
 OCTOSPI1    PB2 (CLK), PB10 (NCS), PB1 (IO0),           External flash,
             PB0 (IO1), PC2 (IO2), PA1 (IO3)             Quad-SPI mode
 SDMMC1      PC8..PC11 (D0..D3), PC12 (CK), PD2 (CMD)    External card slot
+FLASH       Internal                                    ``/dev/progmem0``
+EDATA       Internal                                    ``/dev/edata0``
 RTC         LSE                                         ``/dev/rtc0``
 RNG         Internal                                    ``/dev/random``
 IWDG        Internal                                    ``/dev/watchdog0``
@@ -67,7 +72,11 @@ WWDG        Internal                                    ``/dev/watchdog1``
 ==========  ==========================================  =====================
 
 The timers configured for PWM are registered as ``/dev/pwm0``,
-``/dev/pwm1``, etc. in the order of the timer numbers.
+``/dev/pwm1``, etc. and the capture timers as ``/dev/cap0``, ``/dev/cap1``,
+etc., in the order of the timer numbers.  All the timer channels and
+complementary outputs that reach a connector have a pin in
+``include/board.h``, except those on the console (PA2, PA3) and USB (PA11,
+PA12) pins.
 
 Several functions share a pin, so not all of them can be enabled at the
 same time.  In particular, LD2 shares PA5 with SPI1_SCK and DAC1_OUT2:
@@ -76,7 +85,8 @@ the DAC are used.
 
 There is no CAN transceiver, external flash or SD card slot on the board.
 FDCAN, OCTOSPI1 and SDMMC1 require external hardware connected to the pins
-listed above.
+listed above.  The board cannot supply VBUS in USB host mode: the USB
+device must be powered externally.
 
 Configurations
 ==============
@@ -118,11 +128,29 @@ dts
 NSH with the internal digital temperature sensor registered as a uORB
 topic.  It can be read with ``sensortest temp0``.
 
+flash
+-----
+
+NSH with the end of the internal flash registered as ``/dev/progmem0``
+(``CONFIG_NUCLEO_H533RE_PROGMEM_SIZE``, 64 KiB by default) and the EDATA
+area as ``/dev/edata0``.  Both can be mounted with LittleFS::
+
+    nsh> mount -t littlefs -o autoformat /dev/progmem0 /mnt
+
 fdcan1
 ------
 
 NSH with FDCAN1 in internal loopback mode, which does not need a CAN
 transceiver.  It can be tested with the ``can`` example.
+
+qspiflash
+---------
+
+NSH with a W25QxxxJV quad-SPI NOR flash on OCTOSPI1, registered as
+``/dev/qspiflash0``.  The flash is not on the board and must be wired to the
+OCTOSPI1 pins.  It can be formatted and mounted with LittleFS::
+
+    nsh> mount -t littlefs -o autoformat /dev/qspiflash0 /mnt
 
 pwm
 ---
@@ -147,6 +175,21 @@ spi
 
 NSH with SPI1 on the Arduino connector registered as ``/dev/spi1``.  It can
 be tested with the ``spi`` tool.  LD2 is not used in this configuration.
+
+timer
+-----
+
+NSH with TIM6 registered as ``/dev/timer6`` and LPTIM1 as
+``/dev/lptimer1``.  They can be tested with the ``timer`` example, for
+example ``timer -d /dev/lptimer1``.
+
+usbhost
+-------
+
+NSH with the USB host and the mass storage class.  A USB flash drive is
+registered as ``/dev/sda`` and can be mounted with
+``mount -t vfat /dev/sda /mnt``.  The drive must be powered externally, as
+the board does not drive VBUS.
 
 usbnsh
 ------
