@@ -68,6 +68,10 @@ ifeq ($(CONFIG_STM32_USBFS_HOST)$(CONFIG_USBHOST),yy)
 CSRCS += stm32_usbhost.c
 endif
 
+ifeq ($(CONFIG_STM32_BBSRAM),y)
+CSRCS += stm32_bbsram.c
+endif
+
 DEPPATH += --dep-path board
 VPATH += :board
 CFLAGS += ${INCDIR_PREFIX}$(TOPDIR)$(DELIM)arch$(DELIM)$(CONFIG_ARCH)$(DELIM)src$(DELIM)board$(DELIM)board
