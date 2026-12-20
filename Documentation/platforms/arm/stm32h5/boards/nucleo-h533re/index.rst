@@ -50,6 +50,8 @@ SPI3        PC10 (SCK), PC11 (MISO), PC12 (MOSI),       ST morpho CN7
             PD2 (CS)
 SPI4        PA0 (SCK, A0), PC0 (MISO, A5),
             PC1 (MOSI, A4), PA1 (CS, A1)
+I2S2        PB13 (CK), PB12 (WS), PB15 (SDO, D0),       ``/dev/i2schar0``,
+            PB14 (SDI, D1), PC6 (MCK, D9)               instead of SPI2
 ADC1        PA0, PA1, PB1, PB0, PC1, PC0 (A0..A5)       ``/dev/adc0``
 ADC2        PC4, PC5                                    ``/dev/adc1``
 DAC1        PA5 (OUT2, D13)                             Shared with LD2
@@ -179,6 +181,33 @@ The controller drives SDA push-pull and open-drain itself; an external
 pull-up on SDA is needed for the open-drain phases.  I3C1 shares its pins
 with I2C1, LPUART1 and TIM4 capture, I3C2 with USART3, UART4, SPI3 and
 SDMMC1.  In-band interrupts, hot-join, HDR modes and DMA are not supported.
+
+i2s
+---
+
+NSH with I2S2 (SPI2 in I2S mode) registered as ``/dev/i2schar0`` and the
+``i2schar`` example.  I2S2 is the master in full-duplex mode, Philips
+standard, 16-bit data, 48 kHz by default, with the master clock (256 x
+48 kHz = 12.288 MHz) on Arduino D9 (PC6).  Each audio buffer is moved by a
+GPDMA transfer.
+
+The I2S2 kernel clock is PLL3P, configured only when I2S2 is enabled:
+HSI (32 MHz) / 25 x 192 / 2 = 122.88 MHz.  8, 16, 32, 48 and 96 kHz are
+generated exactly (relative to the HSI); 44.1 kHz comes out at 43.64 kHz
+(-1.05 %).  The absolute accuracy is that of the HSI, as there is no HSE
+crystal on the board by default.
+
+For a loopback test, connect SDO to SDI with a wire: PB15 (Arduino D0,
+CN10-26) to PB14 (Arduino D1, CN10-28).  USART1 must not be used.  Then
+run::
+
+    nsh> i2schar -l 1
+
+The transmitter sends one buffer and the receiver checks that it gets the
+same data back.  Without the ``-l`` option, ``i2schar`` sends and receives
+four buffers.  In full-duplex mode an RX and a TX buffer of the same size
+are started together, so the same number of buffers must be sent and
+received.
 
 pwm
 ---
