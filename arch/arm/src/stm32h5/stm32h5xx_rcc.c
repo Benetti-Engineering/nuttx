@@ -1380,6 +1380,24 @@ void stm32_stdclockconfig(void)
       putreg32(regval, STM32_RCC_CCIPR4);
 #endif
 
+      /* Configure I3C1 source clock */
+
+#if defined(STM32_RCC_CCIPR4_I3C1SEL)
+      regval = getreg32(STM32_RCC_CCIPR4);
+      regval &= ~RCC_CCIPR4_I3C1SEL_MASK;
+      regval |= STM32_RCC_CCIPR4_I3C1SEL;
+      putreg32(regval, STM32_RCC_CCIPR4);
+#endif
+
+      /* Configure I3C2 source clock */
+
+#if defined(STM32_RCC_CCIPR4_I3C2SEL)
+      regval = getreg32(STM32_RCC_CCIPR4);
+      regval &= ~RCC_CCIPR4_I3C2SEL_MASK;
+      regval |= STM32_RCC_CCIPR4_I3C2SEL;
+      putreg32(regval, STM32_RCC_CCIPR4);
+#endif
+
       /* Configure USB source clock */
 
 #if defined(STM32_CLKUSB_SEL)

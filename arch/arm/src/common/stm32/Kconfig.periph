@@ -585,6 +585,28 @@ config STM32_I2C3_SLAVE
 	depends on STM32_HAVE_I2C3 && !STM32_I2C3 && I2C_SLAVE
 	select STM32_I2C_SLAVE
 
+# I3C peripherals
+
+config STM32_I3C
+	bool
+	default n
+	select I2C
+	select I2C_DRIVER
+	select I3C
+	select I3C_DRIVER
+
+config STM32_I3C1
+	bool "I3C1"
+	default n
+	depends on STM32_HAVE_I3C1
+	select STM32_I3C
+
+config STM32_I3C2
+	bool "I3C2"
+	default n
+	depends on STM32_HAVE_I3C2
+	select STM32_I3C
+
 # SPI peripherals
 
 config STM32_SPI1

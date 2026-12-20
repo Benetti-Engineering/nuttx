@@ -500,6 +500,14 @@ config STM32_HAVE_I2C3
 config STM32_HAVE_I2C4
 	bool
 
+# I3C capabilities
+
+config STM32_HAVE_I3C1
+	bool
+
+config STM32_HAVE_I3C2
+	bool
+
 # IPCC capabilities
 
 config STM32_HAVE_HSEM
