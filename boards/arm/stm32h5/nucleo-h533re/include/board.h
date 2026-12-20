@@ -376,32 +376,76 @@
 
 #define GPIO_DAC1_OUT2   GPIO_DAC1_OUT2_0    /* PA5 */
 
-/* Timers / PWM.  One output per timer is selected here.  The timers that
- * are configured for PWM are registered as /dev/pwm0, /dev/pwm1, etc. in
- * the order of the timer numbers.
+/* Timers.  The timers that are configured for PWM are registered as
+ * /dev/pwm0, /dev/pwm1, etc. and the timers configured for capture as
+ * /dev/cap0, /dev/cap1, etc., in the order of the timer numbers.  The
+ * channels whose pin is on a connector are listed below; channels that
+ * would use the console (PA2, PA3) or USB (PA11, PA12) pins are left out.
  *
- *   TIM1_CH1   PA8   Arduino D7
- *   TIM2_CH2   PB3   Arduino D3 (also SWO)
- *   TIM3_CH1   PB4   Arduino D5
- *   TIM8_CH1   PC6   Arduino D9
- *   TIM12_CH1  PB14  Arduino D1
- *   TIM15_CH1  PC12  ST morpho CN7-3
+ *   Timer  CH1         CH2         CH3         CH4         CHxN
+ *   TIM1   PA8 (D7)    PA9 (CN10)  PA10 (CN10) -           PA7 PB0 PB1
+ *   TIM2   PA0 (A0)    PB3 (D3)    PB10 (D6)   PC4 (CN10)  -
+ *   TIM3   PB4 (D5)    PB5 (D4)    PB0 (A3)    PB1 (A2)    -
+ *   TIM4   PB6 (D15)   PB7 (D14)   PB8 (CN10)  PC2 (CN7)   -
+ *   TIM5   PA0 (A0)    PA1 (A1)    -           -           -
+ *   TIM8   PC6 (D9)    PC7 (D8)    PC8 (CN10)  PC9 (D10)   PA7 PB14 PB15
+ *   TIM12  PB14 (D1)   PB15 (D0)   -           -           -
+ *   TIM15  PC12 (CN7)  -           -           -           PA1
  */
 
-#define GPIO_TIM1_CH1OUT   GPIO_TIM1_CH1OUT_1   /* PA8 */
-#define GPIO_TIM2_CH2OUT   GPIO_TIM2_CH2OUT_2   /* PB3 */
-#define GPIO_TIM3_CH1OUT   GPIO_TIM3_CH1OUT_2   /* PB4 */
-#define GPIO_TIM8_CH1OUT   GPIO_TIM8_CH1OUT_2   /* PC6 */
-#define GPIO_TIM12_CH1OUT  GPIO_TIM12_CH1OUT_1  /* PB14 */
-#define GPIO_TIM15_CH1OUT  GPIO_TIM15_CH1OUT_2  /* PC12 */
+#define GPIO_TIM1_CH1OUT    GPIO_TIM1_CH1OUT_1    /* PA8 */
+#define GPIO_TIM1_CH2OUT    GPIO_TIM1_CH2OUT_1    /* PA9 */
+#define GPIO_TIM1_CH3OUT    GPIO_TIM1_CH3OUT_1    /* PA10 */
+#define GPIO_TIM1_CH1NOUT   GPIO_TIM1_CH1NOUT_1   /* PA7 */
+#define GPIO_TIM1_CH2NOUT   GPIO_TIM1_CH2NOUT_1   /* PB0 */
+#define GPIO_TIM1_CH3NOUT   GPIO_TIM1_CH3NOUT_1   /* PB1 */
+#define GPIO_TIM1_CH1IN     GPIO_TIM1_CH1IN_1     /* PA8 */
+#define GPIO_TIM1_CH2IN     GPIO_TIM1_CH2IN_1     /* PA9 */
 
-/* TIM4 capture (PWM input) on Arduino D15 (CH1) and D14 (CH2).  The capture
- * driver measures the signal on the pin of the selected channel
- * (CONFIG_STM32_TIM4_CHANNEL, 1 by default).
- */
+#define GPIO_TIM2_CH1OUT    GPIO_TIM2_CH1OUT_1    /* PA0 */
+#define GPIO_TIM2_CH2OUT    GPIO_TIM2_CH2OUT_2    /* PB3 */
+#define GPIO_TIM2_CH3OUT    GPIO_TIM2_CH3OUT_2    /* PB10 */
+#define GPIO_TIM2_CH4OUT    GPIO_TIM2_CH4OUT_2    /* PC4 */
+#define GPIO_TIM2_CH1IN     GPIO_TIM2_CH1IN_1     /* PA0 */
+#define GPIO_TIM2_CH2IN     GPIO_TIM2_CH2IN_2     /* PB3 */
 
-#define GPIO_TIM4_CH1IN  GPIO_TIM4_CH1IN_1  /* PB6 */
-#define GPIO_TIM4_CH2IN  GPIO_TIM4_CH2IN_1  /* PB7 */
+#define GPIO_TIM3_CH1OUT    GPIO_TIM3_CH1OUT_2    /* PB4 */
+#define GPIO_TIM3_CH2OUT    GPIO_TIM3_CH2OUT_2    /* PB5 */
+#define GPIO_TIM3_CH3OUT    GPIO_TIM3_CH3OUT_1    /* PB0 */
+#define GPIO_TIM3_CH4OUT    GPIO_TIM3_CH4OUT_1    /* PB1 */
+#define GPIO_TIM3_CH1IN     GPIO_TIM3_CH1IN_2     /* PB4 */
+#define GPIO_TIM3_CH2IN     GPIO_TIM3_CH2IN_2     /* PB5 */
+
+#define GPIO_TIM4_CH1OUT    GPIO_TIM4_CH1OUT_1    /* PB6 */
+#define GPIO_TIM4_CH2OUT    GPIO_TIM4_CH2OUT_1    /* PB7 */
+#define GPIO_TIM4_CH3OUT    GPIO_TIM4_CH3OUT_1    /* PB8 */
+#define GPIO_TIM4_CH4OUT    GPIO_TIM4_CH4OUT_2    /* PC2 */
+#define GPIO_TIM4_CH1IN     GPIO_TIM4_CH1IN_1     /* PB6 */
+#define GPIO_TIM4_CH2IN     GPIO_TIM4_CH2IN_1     /* PB7 */
+
+#define GPIO_TIM5_CH1OUT    GPIO_TIM5_CH1OUT_1    /* PA0 */
+#define GPIO_TIM5_CH2OUT    GPIO_TIM5_CH2OUT_1    /* PA1 */
+#define GPIO_TIM5_CH1IN     GPIO_TIM5_CH1IN_1     /* PA0 */
+#define GPIO_TIM5_CH2IN     GPIO_TIM5_CH2IN_1     /* PA1 */
+
+#define GPIO_TIM8_CH1OUT    GPIO_TIM8_CH1OUT_2    /* PC6 */
+#define GPIO_TIM8_CH2OUT    GPIO_TIM8_CH2OUT_2    /* PC7 */
+#define GPIO_TIM8_CH3OUT    GPIO_TIM8_CH3OUT_2    /* PC8 */
+#define GPIO_TIM8_CH4OUT    GPIO_TIM8_CH4OUT_1    /* PC9 */
+#define GPIO_TIM8_CH1NOUT   GPIO_TIM8_CH1NOUT_2   /* PA7 */
+#define GPIO_TIM8_CH2NOUT   GPIO_TIM8_CH2NOUT_2   /* PB14 */
+#define GPIO_TIM8_CH3NOUT   GPIO_TIM8_CH3NOUT_2   /* PB15 */
+#define GPIO_TIM8_CH1IN     GPIO_TIM8_CH1IN_2     /* PC6 */
+#define GPIO_TIM8_CH2IN     GPIO_TIM8_CH2IN_2     /* PC7 */
+
+#define GPIO_TIM12_CH1OUT   GPIO_TIM12_CH1OUT_1   /* PB14 */
+#define GPIO_TIM12_CH2OUT   GPIO_TIM12_CH2OUT_1   /* PB15 */
+#define GPIO_TIM12_CH1IN    GPIO_TIM12_CH1IN_1    /* PB14 */
+#define GPIO_TIM12_CH2IN    GPIO_TIM12_CH2IN_1    /* PB15 */
+
+#define GPIO_TIM15_CH1OUT   GPIO_TIM15_CH1OUT_2   /* PC12 */
+#define GPIO_TIM15_CH1NOUT  GPIO_TIM15_CH1NOUT_1  /* PA1 */
+#define GPIO_TIM15_CH1IN    GPIO_TIM15_CH1IN_2    /* PC12 */
 
 /* FDCAN.  There is no CAN transceiver on the board; an external one must
  * be connected.
