@@ -100,6 +100,12 @@
 #  undef HAVE_CAPTURE
 #endif
 
+/* I3C controllers */
+
+#if defined(CONFIG_STM32_I3C1) || defined(CONFIG_STM32_I3C2)
+#  define HAVE_I3C            1
+#endif
+
 /* NUCLEO-H533RE GPIOs ******************************************************/
 
 /* LED  I/O  Color
@@ -283,6 +289,18 @@ int stm32_usbhost_initialize(void);
 
 #ifdef HAVE_BBSRAM
 int stm32_bbsram_setup(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_i3c_setup
+ *
+ * Description:
+ *   Initialize the I3C controllers and register their character drivers.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_I3C
+int stm32_i3c_setup(void);
 #endif
 
 #endif /* __ASSEMBLY__ */

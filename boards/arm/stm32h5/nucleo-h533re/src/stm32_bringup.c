@@ -293,6 +293,16 @@ int stm32_bringup(void)
     }
 #endif
 
+#ifdef HAVE_I3C
+  /* Initialize the I3C controllers and register /dev/i3cN */
+
+  ret = stm32_i3c_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_i3c_setup() failed: %d\n", ret);
+    }
+#endif
+
   UNUSED(ret);
   return OK;
 }

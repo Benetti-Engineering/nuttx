@@ -165,6 +165,16 @@
 #define STM32_I2C3_FREQUENCY  STM32_PCLK3_FREQUENCY
 #define STM32_I2C4_FREQUENCY  STM32_PCLK3_FREQUENCY
 
+/* I3C kernel clocks: PCLK1 (125 MHz) for I3C1 and PCLK3 (250 MHz) for
+ * I3C2.  At 250 MHz the 8-bit timing fields limit legacy I2C on a mixed
+ * bus to about 1 MHz (FM+); at 125 MHz down to about 400 kHz (FM).
+ */
+
+#define STM32_RCC_CCIPR4_I3C1SEL  RCC_CCIPR4_I3C1SEL_RCCPCLK1
+#define STM32_I3C1_FREQUENCY      STM32_PCLK1_FREQUENCY
+#define STM32_RCC_CCIPR4_I3C2SEL  RCC_CCIPR4_I3C2SEL_RCCPCLK3
+#define STM32_I3C2_FREQUENCY      STM32_PCLK3_FREQUENCY
+
 /* LED definitions **********************************************************/
 
 /* The Nucleo-H533RE has one user controllable LED, LD2 a Green LED
@@ -229,7 +239,7 @@
  * functions share a pin, so not all of them can be enabled at the same time:
  *
  *   PA5         LD2, SPI1_SCK, DAC1_OUT2
- *   PB6, PB7    I2C1, LPUART1, TIM4 capture, FDCAN1_TX (PB7)
+ *   PB6, PB7    I2C1, I3C1, LPUART1, TIM4 capture, FDCAN1_TX (PB7)
  *   PB3         TIM2_CH2, I2C2_SDA
  *   PB10        I2C2_SCL, OCTOSPI1_NCS
  *   PB14, PB15  USART1, SPI2, TIM12_CH1 (PB14)
@@ -238,7 +248,8 @@
  *   PC0, PC1    ADC1, SPI4
  *   PC6         USART6_TX, TIM8_CH1
  *   PC9         SPI1 CS, I2C3_SDA, SDMMC1_D1
- *   PC10..PC12  USART3, UART4, UART5_TX, SPI3, SDMMC1, TIM15_CH1 (PC12)
+ *   PC10..PC12  USART3, UART4, UART5_TX, SPI3, SDMMC1, I3C2 (PC10, PC11),
+ *               TIM15_CH1 (PC12)
  *   PD2         UART5_RX, SPI3 CS, SDMMC1_CMD
  */
 
@@ -311,6 +322,18 @@
 
 #define GPIO_I2C3_SCL    GPIO_I2C3_SCL_1     /* PA8 */
 #define GPIO_I2C3_SDA    GPIO_I2C3_SDA_2     /* PC9 */
+
+/* I3C1: Arduino D15 (SCL) and D14 (SDA), the I2C1 pins.  I3C2: ST morpho
+ * CN7-1 (SCL) and CN7-2 (SDA), shared with USART3, UART4, SPI3 and SDMMC1.
+ * The controller drives push-pull and open-drain phases itself: AF
+ * push-pull, no internal pull, very high speed, as in the ST examples.
+ * The open-drain phases need an external pull-up on SDA.
+ */
+
+#define GPIO_I3C1_SCL    (GPIO_I3C1_SCL_1 | GPIO_SPEED_100MHZ)  /* PB6 */
+#define GPIO_I3C1_SDA    (GPIO_I3C1_SDA_1 | GPIO_SPEED_100MHZ)  /* PB7 */
+#define GPIO_I3C2_SCL    (GPIO_I3C2_SCL_5 | GPIO_SPEED_100MHZ)  /* PC10 */
+#define GPIO_I3C2_SDA    (GPIO_I3C2_SDA_3 | GPIO_SPEED_100MHZ)  /* PC11 */
 
 /* SPI1: Arduino D13 (SCK), D12 (MISO), D11 (MOSI) and D10 (CS).  SCK shares
  * PA5 with LD2, so the LED must not be used (CONFIG_ARCH_LEDS and
