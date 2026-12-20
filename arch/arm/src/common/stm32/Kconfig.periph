@@ -261,6 +261,10 @@ config STM32_PKA
 	depends on STM32_HAVE_PKA
 	bool "PKA"
 	default n
+	select STM32_RNG if ARCH_CHIP_STM32H5
+	---help---
+		Public key accelerator.  On STM32H5 the PKA needs the RNG enabled
+		and clocked to complete its initialization.
 
 config STM32_SAES
 	depends on STM32_HAVE_SAES
