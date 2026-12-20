@@ -146,6 +146,7 @@ config STM32_STM32H50XXX
 config STM32_STM32H53XXX
 	bool
 	default n
+	select STM32_HAVE_DCMI
 	select STM32_HAVE_I2C3
 	select STM32_HAVE_QSPI1
 	select STM32_HAVE_FDCAN1
@@ -350,6 +351,14 @@ config STM32H5_EFUSE
 		Expose the OTP area through the NuttX efuse interface as a
 		character device, by default /dev/efuse, built on
 		stm32_otp_word_read16()/write16() -- see stm32_efuse.c.
+
+config STM32_DCMI_GPDMA
+	bool
+	default y
+	depends on STM32_DCMI
+	select STM32_DMA1
+	---help---
+		The DCMI moves its data to memory with a GPDMA1 channel.
 
 comment "STM32H5 SRAM2 Options"
 

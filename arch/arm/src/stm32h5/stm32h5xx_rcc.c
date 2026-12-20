@@ -271,7 +271,7 @@ static inline void rcc_enableahb2(void)
   regval |= RCC_AHB2ENR_DAC1EN;
 #endif
 
-#ifdef CONFIG_STM32_DCMI_PSSI
+#if defined(CONFIG_STM32_DCMI_PSSI) || defined(CONFIG_STM32_DCMI)
   /* Digital Camera Interface clock enable */
 
   regval |= RCC_AHB2ENR_DCMI_PSSIEN;
