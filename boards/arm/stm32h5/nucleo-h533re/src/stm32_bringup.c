@@ -272,6 +272,17 @@ int stm32_bringup(void)
     }
 #endif
 
+#ifdef HAVE_USBHOST
+  /* Initialize the USB host */
+
+  ret = stm32_usbhost_initialize();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_usbhost_initialize() failed: %d\n",
+             ret);
+    }
+#endif
+
   UNUSED(ret);
   return OK;
 }

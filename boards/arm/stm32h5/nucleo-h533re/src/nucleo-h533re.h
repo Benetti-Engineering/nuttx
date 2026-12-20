@@ -76,6 +76,14 @@
 #  undef HAVE_W25QXXXJV
 #endif
 
+/* Check if we can support the USB host */
+
+#define HAVE_USBHOST          1
+
+#if !defined(CONFIG_STM32_USBFS_HOST) || !defined(CONFIG_USBHOST)
+#  undef HAVE_USBHOST
+#endif
+
 /* Check if we can support the capture drivers */
 
 #define HAVE_CAPTURE          1
@@ -243,6 +251,18 @@ int stm32_flash_setup(void);
 
 #ifdef HAVE_W25QXXXJV
 int stm32_w25qxxxjv_setup(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_usbhost_initialize
+ *
+ * Description:
+ *   Initialize the USB host and start enumerating the connected devices.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_USBHOST
+int stm32_usbhost_initialize(void);
 #endif
 
 #endif /* __ASSEMBLY__ */
