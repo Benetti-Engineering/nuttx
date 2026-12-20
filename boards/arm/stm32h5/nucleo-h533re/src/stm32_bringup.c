@@ -303,6 +303,16 @@ int stm32_bringup(void)
     }
 #endif
 
+#ifdef HAVE_I2SCHAR
+  /* Register I2S2 as /dev/i2schar0 */
+
+  ret = stm32_i2schar_setup(0);
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_i2schar_setup() failed: %d\n", ret);
+    }
+#endif
+
   UNUSED(ret);
   return OK;
 }

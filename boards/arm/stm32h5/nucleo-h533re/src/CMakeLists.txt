@@ -76,6 +76,10 @@ if(CONFIG_STM32_I3C)
   list(APPEND SRCS stm32_i3c.c)
 endif()
 
+if(CONFIG_STM32_I2S2 AND CONFIG_AUDIO_I2SCHAR)
+  list(APPEND SRCS stm32_i2schar.c)
+endif()
+
 target_sources(board PRIVATE ${SRCS})
 
 set_property(GLOBAL PROPERTY LD_SCRIPT "${NUTTX_BOARD_DIR}/scripts/flash.ld")

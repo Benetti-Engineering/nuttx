@@ -100,6 +100,28 @@
 #define STM32_VCO2_FRQ            ((STM32_HSI_FREQUENCY / 8) * 75)
 #define STM32_PLL2R_FREQUENCY     (STM32_VCO2_FRQ / 4)
 
+/* PLL3 config: I2S2 kernel clock, only with I2S2.
+ *   HSI 32 MHz / 25 = 1.28 MHz, VCO (medium range) x192 = 245.76 MHz,
+ *   PLL3P = VCO / 2 = 122.88 MHz = 2560 x 48 kHz
+ * gives exact 8, 16, 32, 48 and 96 kHz sample rates; 44.1 kHz is 1.05 %
+ * low (43.64 kHz).
+ */
+
+#ifdef CONFIG_STM32_I2S2
+#  define STM32_PLLCFG_PLL3CFG    (RCC_PLL3CFGR_PLL3SRC_HSI | \
+                                   RCC_PLL3CFGR_PLL3RGE_1_2M | \
+                                   RCC_PLL3CFGR_PLL3VCOSEL | \
+                                   RCC_PLL3CFGR_PLL3M(25) | \
+                                   RCC_PLL3CFGR_PLL3PEN)
+#  define STM32_PLLCFG_PLL3N       RCC_PLL3DIVR_PLL3N(192)
+#  define STM32_PLLCFG_PLL3P       RCC_PLL3DIVR_PLL3P(2)
+#  define STM32_PLLCFG_PLL3DIVR   (STM32_PLLCFG_PLL3N | \
+                                   STM32_PLLCFG_PLL3P)
+
+#  define STM32_VCO3_FRQ          ((STM32_HSI_FREQUENCY / 25) * 192)
+#  define STM32_PLL3P_FREQUENCY   (STM32_VCO3_FRQ / 2)
+#endif
+
 /* Enable CLK48; get it from HSI48 */
 
 #if defined(CONFIG_STM32_USBFS) || defined(CONFIG_STM32_RNG)
@@ -242,11 +264,11 @@
  *   PB6, PB7    I2C1, I3C1, LPUART1, TIM4 capture, FDCAN1_TX (PB7)
  *   PB3         TIM2_CH2, I2C2_SDA
  *   PB10        I2C2_SCL, OCTOSPI1_NCS
- *   PB14, PB15  USART1, SPI2, TIM12_CH1 (PB14)
+ *   PB14, PB15  USART1, SPI2, I2S2, TIM12_CH1 (PB14)
  *   PA0, PA1    ADC1, SPI4, OCTOSPI1_IO3 (PA1)
  *   PB0, PB1    ADC1, OCTOSPI1_IO1/IO0
  *   PC0, PC1    ADC1, SPI4
- *   PC6         USART6_TX, TIM8_CH1
+ *   PC6         USART6_TX, TIM8_CH1, I2S2_MCK
  *   PC9         SPI1 CS, I2C3_SDA, SDMMC1_D1
  *   PC10..PC12  USART3, UART4, UART5_TX, SPI3, SDMMC1, I3C2 (PC10, PC11),
  *               TIM15_CH1 (PC12)
@@ -374,18 +396,42 @@
 
 /* SPI kernel clocks: PLL1Q (125 MHz) for SPI1, SPI2 and SPI3.  PCLK2
  * (250 MHz) is too fast for SPI4, which runs from the HSI kernel clock
- * (32 MHz) instead.
+ * (32 MHz) instead.  I2S2 uses the audio clock of PLL3P (122.88 MHz).
  */
 
 #define STM32_RCC_CCIPR3_SPI1SEL  RCC_CCIPR3_SPI1SEL_PLL1QCK
-#define STM32_RCC_CCIPR3_SPI2SEL  RCC_CCIPR3_SPI2SEL_PLL1QCK
+#ifdef CONFIG_STM32_I2S2
+#  define STM32_RCC_CCIPR3_SPI2SEL RCC_CCIPR3_SPI2SEL_PLL3PCK
+#else
+#  define STM32_RCC_CCIPR3_SPI2SEL RCC_CCIPR3_SPI2SEL_PLL1QCK
+#endif
 #define STM32_RCC_CCIPR3_SPI3SEL  RCC_CCIPR3_SPI3SEL_PLL1QCK
 #define STM32_RCC_CCIPR3_SPI4SEL  RCC_CCIPR3_SPI4SEL_HSIKERCK
 
 #define STM32_SPI1_FREQUENCY      STM32_PLL1Q_FREQUENCY
-#define STM32_SPI2_FREQUENCY      STM32_PLL1Q_FREQUENCY
+#ifdef CONFIG_STM32_I2S2
+#  define STM32_SPI2_FREQUENCY    STM32_PLL3P_FREQUENCY
+#else
+#  define STM32_SPI2_FREQUENCY    STM32_PLL1Q_FREQUENCY
+#endif
 #define STM32_SPI3_FREQUENCY      STM32_PLL1Q_FREQUENCY
 #define STM32_SPI4_FREQUENCY      STM32_HSI_FREQUENCY
+
+/* I2S2 (SPI2 in I2S mode, so SPI2 must be disabled): the SPI2 pins plus
+ * MCK on Arduino D9.
+ *
+ *   CK   PB13  ST morpho CN10-30
+ *   WS   PB12  ST morpho CN10-16
+ *   SDO  PB15  ST morpho CN10-26, Arduino D0
+ *   SDI  PB14  ST morpho CN10-28, Arduino D1
+ *   MCK  PC6   Arduino D9
+ */
+
+#define GPIO_I2S2_CK     (GPIO_I2S2_CK_5 | GPIO_SPEED_50MHZ)    /* PB13 */
+#define GPIO_I2S2_WS     (GPIO_I2S2_WS_6 | GPIO_SPEED_50MHZ)    /* PB12 */
+#define GPIO_I2S2_SDO    (GPIO_I2S2_SDO_1 | GPIO_SPEED_50MHZ)   /* PB15 */
+#define GPIO_I2S2_SDI    (GPIO_I2S2_SDI_1)                      /* PB14 */
+#define GPIO_I2S2_MCK    (GPIO_I2S2_MCK_1 | GPIO_SPEED_50MHZ)   /* PC6 */
 
 /* ADC1: Arduino A0..A5 */
 
