@@ -39,6 +39,9 @@ LPUART1     PB6 (TX, D15), PB7 (RX, D14)
 I2C1        PB6 (SCL, D15), PB7 (SDA, D14)
 I2C2        PB10 (SCL, D6), PB3 (SDA, D3)
 I2C3        PA8 (SCL, D7), PC9 (SDA, D10)
+I3C1        PB6 (SCL, D15), PB7 (SDA, D14)              ``/dev/i3c0``
+I3C2        PC10 (SCL), PC11 (SDA)                      ST morpho CN7,
+                                                        ``/dev/i3c1``
 SPI1        PA5 (SCK, D13), PA6 (MISO, D12),            SCK shared with LD2
             PA7 (MOSI, D11), PC9 (CS, D10)
 SPI2        PB13 (SCK), PB14 (MISO), PB15 (MOSI),       ST morpho CN10
@@ -152,6 +155,30 @@ NSH with a W25QxxxJV quad-SPI NOR flash on OCTOSPI1, registered as
 OCTOSPI1 pins.  It can be formatted and mounted with LittleFS::
 
     nsh> mount -t littlefs -o autoformat /dev/qspiflash0 /mnt
+
+i3c
+---
+
+NSH with I3C1 on the Arduino connector (D15/D14) and I3C2 on the ST morpho
+connector (PC10/PC11) as I3C bus controllers.  At boot each bus is reset
+(RSTDAA) and the targets get a dynamic address with ENTDAA.  The targets
+found are reachable through the I3C character drivers ``/dev/i3c0`` (I3C1)
+and ``/dev/i3c1`` (I3C2) with the ``I3CIOC_PRIV_XFERS`` and
+``I3CIOC_GET_DEVINFO`` ioctls, which select the target by its manufacturer
+and part ID.
+
+The buses are pure I3C buses at 12.5 MHz.  With
+``CONFIG_STM32_I3C_MIXED_BUS`` the open-drain timing is set for legacy I2C
+targets (``CONFIG_STM32_I3C_I2C_FREQUENCY``) and they can be reached through
+``/dev/i2c11`` (I3C1) and ``/dev/i2c12`` (I3C2), for example with the
+``i2c`` tool.  The I3C kernel clocks are PCLK1 (125 MHz, I3C1) and PCLK3
+(250 MHz, I3C2): with the 8-bit timing fields this limits legacy I2C to
+400 kHz or faster on I3C1 and to 1 MHz on I3C2.
+
+The controller drives SDA push-pull and open-drain itself; an external
+pull-up on SDA is needed for the open-drain phases.  I3C1 shares its pins
+with I2C1, LPUART1 and TIM4 capture, I3C2 with USART3, UART4, SPI3 and
+SDMMC1.  In-band interrupts, hot-join, HDR modes and DMA are not supported.
 
 pwm
 ---
