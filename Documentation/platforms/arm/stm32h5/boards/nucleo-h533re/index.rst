@@ -66,6 +66,7 @@ SDMMC1      PC8..PC11 (D0..D3), PC12 (CK), PD2 (CMD)    External card slot
 FLASH       Internal                                    ``/dev/progmem0``
 EDATA       Internal                                    ``/dev/edata0``
 RTC         LSE                                         ``/dev/rtc0``
+BKPSRAM     Internal (2 KB backup SRAM)                 ``/dev/bbsram0..1``
 RNG         Internal                                    ``/dev/random``
 IWDG        Internal                                    ``/dev/watchdog0``
 WWDG        Internal                                    ``/dev/watchdog1``
@@ -169,6 +170,43 @@ rtc
 
 NSH with the RTC clocked by the LSE crystal.  The time can be read and set
 with the ``date`` command.
+
+bbsram
+------
+
+NSH with the 2 KB backup SRAM split into two files: ``/dev/bbsram0``
+(256 bytes of user data) and ``/dev/bbsram1`` (the rest, used for the
+crash dump).  Each file has a header with a CRC and the time of the last
+write; a file whose header is not valid at boot is cleared.  The RTC is
+enabled for the time stamps.
+
+The content survives a reset.  It survives the loss of VDD only if VBAT is
+supplied by a battery, which on the Nucleo-64 boards normally means
+changing the VBAT link to VDD (see the board user manual).  The TAMP
+backup registers are not exposed as files; the RTC driver uses register
+``CONFIG_STM32_RTC_MAGIC_REG`` (0 by default).
+
+To test the user file, write it, reset the board, and read it back::
+
+    nsh> echo "hello" > /dev/bbsram0
+    (press the reset button)
+    nsh> dd if=/dev/bbsram0 of=/dev/console bs=16 count=1
+
+With ``CONFIG_STM32_SAVE_CRASHDUMP`` and ``CONFIG_BOARD_CRASHDUMP_CUSTOM``
+(both enabled here), an assertion or a fault saves the assertion location, the PID, the
+register context and the task stack (from sp upwards) in ``/dev/bbsram1``
+(the layout is ``struct crashdump_s`` in ``src/stm32_bbsram.c``).  The
+``mw`` command can be used to provoke a bus fault, for example by reading
+an address with no memory behind it, then the board must be reset::
+
+    nsh> mw 0x60000000
+
+At the next boot a saved dump is reported on the console.  It is kept, and
+no new dump is saved, until the file is removed (it is registered again at
+the next boot)::
+
+    nsh> hexdump /dev/bbsram1
+    nsh> rm /dev/bbsram1
 
 spi
 ---
