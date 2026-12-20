@@ -76,6 +76,9 @@ DCMI        PC6, PC7, PC8, PC9, PC11, PB6, PB8, PB4     Camera module, see
 RTC         LSE                                         ``/dev/rtc0``
 BKPSRAM     Internal (2 KB backup SRAM)                 ``/dev/bbsram0..1``
 RNG         Internal                                    ``/dev/random``
+AES         Internal                                    ``/dev/crypto``
+SAES        Internal                                    ``/dev/crypto``
+HASH        Internal                                    ``/dev/crypto``
 IWDG        Internal                                    ``/dev/watchdog0``
 WWDG        Internal                                    ``/dev/watchdog1``
 ==========  ==========================================  =====================
@@ -174,6 +177,32 @@ capture
 NSH with TIM4 configured as a capture (PWM input) timer on Arduino D15
 (PB6).  The frequency and duty cycle of the input signal can be read with
 the ``cap`` example.
+
+crypto
+------
+
+NSH with the HASH, AES and SAES registered with the cryptodev framework
+(``/dev/crypto``) and the crypto tests of ``apps/testing/drivers/crypto``.
+The hardware handles SHA-1, SHA-224, SHA-256, SHA-384, SHA-512, their
+HMAC, and AES-CBC and AES-CTR with 128 and 256-bit keys; 192-bit AES keys
+are handled in software (``CONFIG_CRYPTO_SW_AES``).  The HASH has no MD5.
+The AES and the SAES are registered as two drivers: a new AES session goes
+to the one with fewer sessions, the AES when they have as many, so the
+tests (one session at a time) run on the AES.  Disable
+``CONFIG_STM32_AES`` to run them on the SAES.
+The AES-ECB, AES-CBC and AES-CTR test of the crypto API also runs at boot
+(``CONFIG_CRYPTO_ALGTEST``).  Run:
+
+- ``aescbc``: AES-CBC, 128, 192 and 256-bit keys, one request and one
+  request per block.
+- ``aesctr``: AES-CTR (RFC 3686 vectors), 128, 192 and 256-bit keys, one
+  request and requests of 8 bytes.
+- ``hash``: SHA-1, SHA-224, SHA-256, SHA-384 and SHA-512, including a
+  message split in requests of 0 to 255 bytes and a large message.
+- ``hmac``: HMAC with SHA-1, SHA-224, SHA-256, SHA-384 and SHA-512.  The
+  MD5 and RIPEMD-160 cases of this test report a failure: there is no
+  software driver in this configuration and the HASH does not support
+  them.
 
 dac
 ---
