@@ -87,6 +87,10 @@ if(CONFIG_STM32_BBSRAM)
   list(APPEND SRCS stm32_bbsram.c)
 endif()
 
+if(CONFIG_STM32_I2S)
+  list(APPEND SRCS stm32_i2s.c)
+endif()
+
 # Required chip type specific files
 
 if(CONFIG_STM32_STM32H5XXXX)

@@ -71,6 +71,8 @@ config STM32_I2S
 	bool
 	select STM32_SPI_DMA if STM32_COMMON_LEGACY
 	select STM32_SPI_DMA if ARCH_CHIP_STM32F7
+	select STM32_DMA1 if STM32_HAVE_IP_I2S_V3
+	select I2S if STM32_HAVE_IP_I2S_V3
 
 config STM32_SDMMC
 	bool
@@ -1090,13 +1092,15 @@ config STM32_SPDIFRX
 
 config STM32_I2S1
 	bool "I2S1"
-	depends on ARCH_CHIP_STM32F7 && !STM32_SPI1
+	depends on ARCH_CHIP_STM32F7 || STM32_HAVE_IP_I2S_V3
+	depends on !STM32_SPI1
 	depends on AUDIO && SCHED_WORKQUEUE
 	select STM32_I2S
 
 config STM32_I2S2
 	bool "I2S2"
-	depends on ARCH_CHIP_STM32F7 && !STM32_SPI2
+	depends on ARCH_CHIP_STM32F7 || STM32_HAVE_IP_I2S_V3
+	depends on !STM32_SPI2
 	depends on AUDIO && SCHED_WORKQUEUE
 	select STM32_I2S
 
