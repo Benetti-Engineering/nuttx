@@ -313,6 +313,16 @@ int stm32_bringup(void)
     }
 #endif
 
+#ifdef HAVE_CAMERA
+  /* Register the DCMI and the camera sensor */
+
+  ret = stm32_camera_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_camera_setup() failed: %d\n", ret);
+    }
+#endif
+
   UNUSED(ret);
   return OK;
 }

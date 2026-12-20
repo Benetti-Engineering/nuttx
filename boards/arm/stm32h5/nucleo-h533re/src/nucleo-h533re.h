@@ -114,6 +114,16 @@
 #  undef HAVE_I2SCHAR
 #endif
 
+/* Check if we can support the camera (DCMI and a sensor on I2C2) */
+
+#define HAVE_CAMERA           1
+
+#if !defined(CONFIG_STM32_DCMI) || !defined(CONFIG_VIDEO_STREAM) || \
+    !defined(CONFIG_STM32_I2C2) || \
+    (!defined(CONFIG_VIDEO_OV2640_SENSOR) && !defined(CONFIG_VIDEO_GC0308))
+#  undef HAVE_CAMERA
+#endif
+
 /* NUCLEO-H533RE GPIOs ******************************************************/
 
 /* LED  I/O  Color
@@ -321,6 +331,18 @@ int stm32_i3c_setup(void);
 
 #ifdef HAVE_I2SCHAR
 int stm32_i2schar_setup(int minor);
+#endif
+
+/****************************************************************************
+ * Name: stm32_camera_setup
+ *
+ * Description:
+ *   Register the DCMI and the camera sensor with the V4L2 capture driver.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_CAMERA
+int stm32_camera_setup(void);
 #endif
 
 #endif /* __ASSEMBLY__ */

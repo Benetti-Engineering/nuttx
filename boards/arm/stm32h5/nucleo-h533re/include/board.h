@@ -603,6 +603,55 @@
 #define STM32_SDMMC_MMCXFR_CLKDIV  (3 << STM32_SDMMC_CLKCR_CLKDIV_SHIFT)
 #define STM32_SDMMC_SDXFR_CLKDIV   (3 << STM32_SDMMC_CLKCR_CLKDIV_SHIFT)
 
+/* DCMI: camera module with an 8-bit parallel bus.  The LQFP64 package has
+ * one or two choices per signal; these are the ones on the connectors that
+ * keep MCO1 (PA8) free for the input clock of the sensor:
+ *
+ *   Signal  Pin   Connector     Also used by
+ *   D0      PC6   Arduino D9    USART6_TX, TIM8_CH1
+ *   D1      PC7   Arduino D8    USART6_RX, TIM8_CH2
+ *   D2      PC8   Arduino D2    USART1 RS-485 DE, UART5_RTS, SDMMC1_D0
+ *   D3      PC9   Arduino D10   SPI1 CS, I2C3_SDA, UART5_CTS, SDMMC1_D1
+ *   D4      PC11  CN7-2         USART3_RX, UART4_RX, SPI3_MISO, SDMMC1_D3
+ *   D5      PB6   Arduino D15   I2C1_SCL, LPUART1_TX, TIM4_CH1
+ *   D6      PB8   CN10          FDCAN1_RX, TIM4_CH3
+ *   D7      PB4   Arduino D5    TIM3_CH1
+ *   PIXCLK  PA6   Arduino D12   SPI1_MISO
+ *   VSYNC   PB7   Arduino D14   I2C1_SDA, LPUART1_RX, FDCAN1_TX
+ *   HSYNC   PA4   -             Not on a connector, see below
+ *   XCLK    PA8   Arduino D7    MCO1, I2C3_SCL, TIM1_CH1
+ *
+ * PA4 is the only HSYNC pin of the package and it is not on the ARDUINO or
+ * ST morpho connectors: it must be wired by hand to the MCU pin.  D5,
+ * VSYNC and D6 take all the I2C1 pins on the connectors, so the control
+ * bus of the sensor (SCCB) is on I2C2: PB10 (SCL, Arduino D6) and PB3
+ * (SDA, Arduino D3).  The other choices are D0 PA9, D1 PA10, D2 PB15 and
+ * D3 PA8 (then without MCO1).
+ */
+
+#define GPIO_DCMI_D0      GPIO_DCMI_D0_2      /* PC6 */
+#define GPIO_DCMI_D1      GPIO_DCMI_D1_2      /* PC7 */
+#define GPIO_DCMI_D2      GPIO_DCMI_D2_2      /* PC8 */
+#define GPIO_DCMI_D3      GPIO_DCMI_D3_2      /* PC9 */
+#define GPIO_DCMI_D4      GPIO_DCMI_D4_1      /* PC11 */
+#define GPIO_DCMI_D5      GPIO_DCMI_D5_1      /* PB6 */
+#define GPIO_DCMI_D6      GPIO_DCMI_D6_1      /* PB8 */
+#define GPIO_DCMI_D7      GPIO_DCMI_D7_1      /* PB4 */
+#define GPIO_DCMI_PIXCLK  GPIO_DCMI_PIXCLK_1  /* PA6 */
+#define GPIO_DCMI_HSYNC   GPIO_DCMI_HSYNC_1   /* PA4 */
+#define GPIO_DCMI_VSYNC   GPIO_DCMI_VSYNC_1   /* PB7 */
+
+/* Data on the rising edge of PIXCLK, HSYNC and VSYNC low in the blanking
+ * (OV2640 with drivers/video/ov2640_sensor.c).
+ */
+
+#define BOARD_DCMI_POLARITY  DCMI_CR_PCKPOL
+
+/* Input clock of the camera module on MCO1 (PA8): HSI / 2 = 16 MHz */
+
+#define GPIO_CAMERA_XCLK     (GPIO_MCO1_0 | GPIO_SPEED_50MHZ)
+#define BOARD_CAMERA_MCO1    (RCC_CFGR1_MCO1SEL_HSI | RCC_CFGR1_MCO1PRE(2))
+
 /****************************************************************************
  * Public Data
  ****************************************************************************/
