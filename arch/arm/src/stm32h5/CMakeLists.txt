@@ -95,6 +95,10 @@ if(CONFIG_STM32_I2S)
   list(APPEND SRCS stm32_i2s.c)
 endif()
 
+if(CONFIG_STM32_AES OR CONFIG_STM32_SAES)
+  list(APPEND SRCS stm32_aes.c)
+endif()
+
 # Required chip type specific files
 
 if(CONFIG_STM32_STM32H5XXXX)
