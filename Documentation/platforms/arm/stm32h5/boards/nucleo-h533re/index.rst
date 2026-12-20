@@ -79,6 +79,7 @@ RNG         Internal                                    ``/dev/random``
 AES         Internal                                    ``/dev/crypto``
 SAES        Internal                                    ``/dev/crypto``
 HASH        Internal                                    ``/dev/crypto``
+PKA         Internal                                    ``/dev/crypto``
 IWDG        Internal                                    ``/dev/watchdog0``
 WWDG        Internal                                    ``/dev/watchdog1``
 ==========  ==========================================  =====================
@@ -290,6 +291,22 @@ same data back.  Without the ``-l`` option, ``i2schar`` sends and receives
 four buffers.  In full-duplex mode an RX and a TX buffer of the same size
 are started together, so the same number of buffers must be sent and
 received.
+
+pka
+---
+
+NSH with the public key accelerator registered with the cryptodev
+framework (``/dev/crypto``, ``CIOCKEY``).  The PKA performs
+``CRK_MOD_EXP``, ``CRK_MOD_EXP_CRT`` (RSA CRT exponentiation) and, on the
+NIST P-256 curve, ``CRK_ECDSA_SECP256R1_GENKEY``, ``_SIGN`` and
+``_VERIFY``.  The random private keys and ECDSA nonces come from
+``/dev/random``; the RNG is enabled with the PKA.  The software crypto
+driver is not enabled, so every key operation runs on the PKA.
+
+The ``ecdsa`` test generates a key, signs and verifies a hash.  The
+``rsa`` test starts with encryption and decryption (``CRK_MOD_EXP`` and
+``CRK_MOD_EXP_CRT``); its PKCS#1 v1.5 and PSS signature operations are
+not provided by the PKA driver, so the test stops at the first of them.
 
 pwm
 ---
