@@ -68,6 +68,14 @@
 #  define HAVE_FLASH_MTD      1
 #endif
 
+/* Check if we can register an external W25QxxxJV flash on OCTOSPI1 */
+
+#define HAVE_W25QXXXJV        1
+
+#if !defined(CONFIG_STM32_QSPI1) || !defined(CONFIG_MTD_W25QXXXJV)
+#  undef HAVE_W25QXXXJV
+#endif
+
 /* Check if we can support the capture drivers */
 
 #define HAVE_CAPTURE          1
@@ -223,6 +231,18 @@ int stm32_sdmmc_setup(void);
 
 #ifdef HAVE_FLASH_MTD
 int stm32_flash_setup(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_w25qxxxjv_setup
+ *
+ * Description:
+ *   Register an external W25QxxxJV flash on OCTOSPI1 as /dev/qspiflash0.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_W25QXXXJV
+int stm32_w25qxxxjv_setup(void);
 #endif
 
 #endif /* __ASSEMBLY__ */

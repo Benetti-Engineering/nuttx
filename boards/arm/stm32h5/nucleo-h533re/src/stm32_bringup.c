@@ -262,6 +262,16 @@ int stm32_bringup(void)
     }
 #endif
 
+#ifdef HAVE_W25QXXXJV
+  /* Register the external OCTOSPI1 flash */
+
+  ret = stm32_w25qxxxjv_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_w25qxxxjv_setup() failed: %d\n", ret);
+    }
+#endif
+
   UNUSED(ret);
   return OK;
 }

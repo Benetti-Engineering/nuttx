@@ -60,6 +60,10 @@ ifneq ($(CONFIG_STM32_PROGMEM)$(CONFIG_STM32_EDATA),)
 CSRCS += stm32_flash.c
 endif
 
+ifeq ($(CONFIG_STM32_QSPI1)$(CONFIG_MTD_W25QXXXJV),yy)
+CSRCS += stm32_w25q.c
+endif
+
 DEPPATH += --dep-path board
 VPATH += :board
 CFLAGS += ${INCDIR_PREFIX}$(TOPDIR)$(DELIM)arch$(DELIM)$(CONFIG_ARCH)$(DELIM)src$(DELIM)board$(DELIM)board
