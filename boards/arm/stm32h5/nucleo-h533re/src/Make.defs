@@ -80,6 +80,12 @@ ifeq ($(CONFIG_STM32_I2S2)$(CONFIG_AUDIO_I2SCHAR),yy)
 CSRCS += stm32_i2schar.c
 endif
 
+ifeq ($(CONFIG_STM32_DCMI)$(CONFIG_VIDEO_STREAM)$(CONFIG_STM32_I2C2),yyy)
+ifneq ($(CONFIG_VIDEO_OV2640_SENSOR)$(CONFIG_VIDEO_GC0308),)
+CSRCS += stm32_camera.c
+endif
+endif
+
 DEPPATH += --dep-path board
 VPATH += :board
 CFLAGS += ${INCDIR_PREFIX}$(TOPDIR)$(DELIM)arch$(DELIM)$(CONFIG_ARCH)$(DELIM)src$(DELIM)board$(DELIM)board
