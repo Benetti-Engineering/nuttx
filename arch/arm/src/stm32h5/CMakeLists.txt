@@ -48,6 +48,10 @@ if(CONFIG_STM32_DCACHE1)
   list(APPEND SRCS stm32_dcache.c)
 endif()
 
+if(CONFIG_STM32_OTFDEC1)
+  list(APPEND SRCS stm32_otfdec.c)
+endif()
+
 if(CONFIG_STM32H5_EFUSE)
   list(APPEND SRCS stm32_efuse.c)
 endif()
