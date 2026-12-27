@@ -2693,22 +2693,22 @@ void stm32_qspi_enter_memorymapped(struct qspi_dev_s *dev,
 
       qspi_putreg(priv, lpto, STM32_QUADSPI_LPTR_OFFSET);
 
-      /* Clear Timeout interrupt */
+      /* Clear the timeout flag and enable the timeout counter.  The
+       * timeout interrupt is not needed: the handler would only clear
+       * the flag.
+       */
 
-      qspi_putreg(&g_qspi0dev, QSPI_FCR_CTOF, STM32_QUADSPI_FCR_OFFSET);
-
-#ifdef CONFIG_STM32_QSPI_INTERRUPTS
-      /* Enable Timeout interrupt */
+      qspi_putreg(priv, QSPI_FCR_CTOF, STM32_QUADSPI_FCR_OFFSET);
 
       regval  = qspi_getreg(priv, STM32_QUADSPI_CR_OFFSET);
-      regval |= (QSPI_CR_TCEN | QSPI_CR_TOIE);
+      regval &= ~QSPI_CR_TOIE;
+      regval |= QSPI_CR_TCEN;
       qspi_putreg(priv, regval, STM32_QUADSPI_CR_OFFSET);
-#endif
     }
   else
     {
       regval  = qspi_getreg(priv, STM32_QUADSPI_CR_OFFSET);
-      regval &= ~QSPI_CR_TCEN;
+      regval &= ~(QSPI_CR_TCEN | QSPI_CR_TOIE);
       qspi_putreg(priv, regval, STM32_QUADSPI_CR_OFFSET);
     }
 
@@ -2751,12 +2751,26 @@ void stm32_qspi_enter_memorymapped(struct qspi_dev_s *dev,
 void stm32_qspi_exit_memorymapped(struct qspi_dev_s *dev)
 {
   struct stm32_qspidev_s *priv = (struct stm32_qspidev_s *)dev;
+  uint32_t regval;
 
   qspi_lock(dev, true);
 
-  /* A simple abort is sufficient */
+  /* Abort the memory-mapped read in progress, if any, and wait for the
+   * controller to be idle.  Then go back to indirect mode, otherwise the
+   * next access to the memory-mapped window starts a new read.
+   */
 
   qspi_abort(priv);
+  qspi_waitstatusflags(priv, QSPI_SR_BUSY, 0);
+
+  regval  = qspi_getreg(priv, STM32_QUADSPI_CR_OFFSET);
+  regval &= ~(QSPI_CR_FMODE_MASK | QSPI_CR_TCEN | QSPI_CR_TOIE);
+  regval |= QSPI_CR_FMODE(CR_FMODE_INDWR);
+  qspi_putreg(priv, regval, STM32_QUADSPI_CR_OFFSET);
+
+  qspi_putreg(priv, QSPI_FCR_CTCF | QSPI_FCR_CTOF,
+              STM32_QUADSPI_FCR_OFFSET);
+
   priv->memmap = false;
 
   qspi_lock(dev, false);
