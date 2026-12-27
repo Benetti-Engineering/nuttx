@@ -105,6 +105,9 @@ endif()
 
 if(CONFIG_CRYPTO_CRYPTODEV_HARDWARE)
   list(APPEND SRCS stm32_crypto.c)
+  if(CONFIG_STM32_CRC)
+    list(APPEND SRCS stm32_crc.c)
+  endif()
 endif()
 
 # Required chip type specific files

@@ -49,6 +49,10 @@
 #  include "stm32_pka.h"
 #endif
 
+#ifdef CONFIG_STM32_CRC
+#  include "stm32_crc.h"
+#endif
+
 /****************************************************************************
  * Pre-processor Definitions
  ****************************************************************************/
@@ -1235,9 +1239,10 @@ static void stm32_aes_algs(FAR int *algs)
  * Name: hwcr_init
  *
  * Description:
- *   Register the HASH, AES and SAES algorithms (and the PKA when it is
- *   enabled) with the crypto framework.  Called by crypto_backends_init()
- *   when CONFIG_CRYPTO_CRYPTODEV_HARDWARE is enabled.
+ *   Register the HASH, AES and SAES algorithms (and the PKA and the CRC
+ *   when they are enabled) with the crypto framework.  Called by
+ *   crypto_backends_init() when CONFIG_CRYPTO_CRYPTODEV_HARDWARE is
+ *   enabled.
  *
  ****************************************************************************/
 
@@ -1248,6 +1253,10 @@ void hwcr_init(void)
 
 #ifdef CONFIG_STM32_PKA
   stm32_pka_register();
+#endif
+
+#ifdef CONFIG_STM32_CRC
+  stm32_crc_register();
 #endif
 
 #if defined(CONFIG_STM32_AES) && defined(CONFIG_STM32_SAES)

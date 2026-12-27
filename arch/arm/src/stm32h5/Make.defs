@@ -113,6 +113,9 @@ endif
 
 ifeq ($(CONFIG_CRYPTO_CRYPTODEV_HARDWARE),y)
 CHIP_CSRCS += stm32_crypto.c
+ifeq ($(CONFIG_STM32_CRC),y)
+CHIP_CSRCS += stm32_crc.c
+endif
 endif
 
 ifeq ($(CONFIG_PM),y)
