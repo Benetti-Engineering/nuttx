@@ -95,6 +95,10 @@ if(CONFIG_STM32_TIMX_CAP)
   endif()
 endif()
 
+if(CONFIG_STM32_CEC AND CONFIG_CEC)
+  list(APPEND SRCS stm32_cec.c)
+endif()
+
 if(CONFIG_STM32_BBSRAM)
   list(APPEND SRCS stm32_bbsram.c)
 endif()

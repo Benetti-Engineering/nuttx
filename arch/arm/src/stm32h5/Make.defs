@@ -103,6 +103,10 @@ CHIP_CSRCS += stm32_capture_lowerhalf.c
 endif
 endif
 
+ifeq ($(CONFIG_STM32_CEC)$(CONFIG_CEC),yy)
+CHIP_CSRCS += stm32_cec.c
+endif
+
 ifeq ($(CONFIG_STM32_BBSRAM),y)
 CHIP_CSRCS += stm32_bbsram.c
 endif
