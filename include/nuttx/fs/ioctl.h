@@ -124,6 +124,7 @@
 #define _FUSEIOCBASE    (0x4e) /* FUSE modules ioctl commands */
 #define _RPTUNBASE      (0x50) /* Remote processor tunneling ioctl commands */
 #define _VIRTIOBASE     (0x51) /* VirtIO ioctl commands */
+#define _CECBASE        (0x52) /* HDMI-CEC driver ioctl commands */
 #define _WLIOCBASE      (0x8b) /* Wireless modules ioctl network commands */
 #define _DMABUFBASE     (0x8d) /* DMA-Buf modules ioctl commands */
 
@@ -1293,6 +1294,16 @@
 #define _VIRTIOIOCR(nr,t)     _IOR(_VIRTIOBASE,nr,t)
 #define _VIRTIOIOCW(nr,t)     _IOW(_VIRTIOBASE,nr,t)
 #define _VIRTIOIOCWR(nr,t)    _IOWR(_VIRTIOBASE,nr,t)
+
+/* HDMI-CEC driver ioctl definitions ****************************************/
+
+/* see nuttx/include/nuttx/cec/cec.h */
+
+#define _CECIOCVALID(c)       (_IOC_TYPE(c)==_CECBASE)
+#define _CECIOC(nr)           _IO(_CECBASE,nr)
+#define _CECIOCR(nr,t)        _IOR(_CECBASE,nr,t)
+#define _CECIOCW(nr,t)        _IOW(_CECBASE,nr,t)
+#define _CECIOCWR(nr,t)       _IOWR(_CECBASE,nr,t)
 
 /* DMA-Buf driver ioctl definitions *****************************************/
 
