@@ -73,6 +73,8 @@ EDATA       Internal                                    ``/dev/edata0``
 DCMI        PC6, PC7, PC8, PC9, PC11, PB6, PB8, PB4     Camera module, see
             (D0..D7), PA6 (PIXCLK), PA4 (HSYNC),        ``camera``
             PB7 (VSYNC), PA8 (MCO1, XCLK)
+PSSI        DCMI D0..D7 pins, PA6 (PDCK), PA4 (DE),     ``/dev/pssi0``, see
+            PB7 (RDY)                                   ``pssi``
 RTC         LSE                                         ``/dev/rtc0``
 BKPSRAM     Internal (2 KB backup SRAM)                 ``/dev/bbsram0..1``
 RNG         Internal                                    ``/dev/random``
@@ -335,6 +337,64 @@ The ``ecdsa`` test generates a key, signs and verifies a hash.  The
 ``rsa`` test starts with encryption and decryption (``CRK_MOD_EXP`` and
 ``CRK_MOD_EXP_CRT``); its PKCS#1 v1.5 and PSS signature operations are
 not provided by the PKA driver, so the test stops at the first of them.
+
+pssi
+----
+
+NSH with the parallel synchronous slave interface registered as
+``/dev/pssi0``.  ``read()`` receives and ``write()`` transmits a buffer on
+the clock (PDCK) of an external master; the buffer must be word aligned
+and a multiple of four bytes long.  The ioctl commands in
+``<arch/chip/pssi.h>`` set the data width, the DE and RDY signals and
+their polarity, the PDCK edge on which the data are valid (rising by
+default) and the timeout (``CONFIG_STM32_PSSI_TIMEOUT``, 1 s by default).
+The PSSI and the DCMI share their pins, clock and interrupt:
+``CONFIG_STM32_PSSI`` cannot be enabled with ``CONFIG_STM32_DCMI``.
+
+=======  ======  =====================
+Signal   Pin     Connector
+=======  ======  =====================
+D0       PC6     Arduino D9
+D1       PC7     Arduino D8
+D2       PC8     Arduino D2
+D3       PC9     Arduino D10
+D4       PC11    ST morpho CN7-2
+D5       PB6     Arduino D15
+D6       PB8     ST morpho CN10
+D7       PB4     Arduino D5
+PDCK     PA6     Arduino D12
+RDY      PB7     Arduino D14
+DE       PA4     None, see below
+=======  ======  =====================
+
+PA4 (DE) is not on the ARDUINO or ST morpho connectors: to use DE it must
+be wired by hand to the MCU pin.  DE and RDY are optional; their pins are
+only taken when they are enabled.  The LQFP64 package has no pin for D12
+and D13, so only 8 data lines are possible on this board.  These pins are
+also used by USART6, SPI1, I2C1, I2C3, LPUART1, SDMMC1, FDCAN1 and some
+timer channels (see ``include/board.h``).
+
+The data move by GPDMA in blocks of at most 65532 bytes; without RDY the
+master must not overrun the 32-byte FIFO between two blocks.  An overrun
+or underrun makes the transfer fail with ``EIO``; a timeout gives
+``ETIMEDOUT``, or the number of bytes already received for a ``read()``.
+After a ``write()`` the last words are still in the FIFO: the PSSI stays
+enabled, so that the master can clock them out, until the next ``read()``,
+a configuration change or the last ``close()``.
+
+There is no loopback: the PSSI only runs on an external clock.  To test
+transmission, drive PDCK from a signal generator or from a timer output
+of a second board (e.g. 1 MHz) and record D0..D7 and PDCK with a logic
+analyzer: ``pssi tx 64 4`` must show the bytes 0, 1, 2, ... 255 in
+order, one per clock, the data changing on the falling edge.  To test
+reception, connect a second NUCLEO-H533RE running ``pssi tx``, with the
+master clock on both PDCK pins and the data pins connected one to one,
+and run ``pssi rx 64`` on this board first: it dumps the bytes received.
+With RDY connected between the boards and enabled on both (``-r h``),
+the transmitter only sends when the receiver is ready.  The
+``pssi`` test application is not in the apps repository yet.
+
+This configuration was only built, not tested on hardware.
 
 pwm
 ---
