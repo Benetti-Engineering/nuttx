@@ -333,6 +333,16 @@ int stm32_bringup(void)
     }
 #endif
 
+#ifdef HAVE_CEC
+  /* Register the HDMI-CEC driver as /dev/cec0 */
+
+  ret = stm32_cec_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_cec_setup() failed: %d\n", ret);
+    }
+#endif
+
   UNUSED(ret);
   return OK;
 }

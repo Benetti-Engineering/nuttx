@@ -274,6 +274,7 @@
  *   PC10..PC12  USART3, UART4, UART5_TX, SPI3, SDMMC1, I3C2 (PC10, PC11),
  *               TIM15_CH1 (PC12)
  *   PD2         UART5_RX, SPI3 CS, SDMMC1_CMD
+ *   PA15        UART4_RTS, CEC
  */
 
 /* USART2 (Nucleo Virtual Console): connected to the on-board ST-LINK */
@@ -671,6 +672,16 @@
 #define GPIO_PSSI_PDCK    GPIO_PSSI_PDCK_1    /* PA6 */
 #define GPIO_PSSI_DE      GPIO_PSSI_DE_1      /* PA4 */
 #define GPIO_PSSI_RDY     GPIO_PSSI_RDY_1     /* PB7 */
+
+/* HDMI-CEC: ST morpho CN7-17 (PA15), to pin 13 of an HDMI connector and
+ * its ground to pin 17 (DDC/CEC ground).  The pin is open-drain without an
+ * internal pull-up: the line needs the 27 kOhm pull-up to 3.3 V of the
+ * HDMI specification, fitted on the board side.  The kernel clock is the
+ * 32.768 kHz LSE crystal.
+ */
+
+#define GPIO_CEC                GPIO_CEC_1     /* PA15 */
+#define STM32_RCC_CCIPR5_CECSEL RCC_CCIPR5_CECSEL_LSECK
 
 /****************************************************************************
  * Public Data

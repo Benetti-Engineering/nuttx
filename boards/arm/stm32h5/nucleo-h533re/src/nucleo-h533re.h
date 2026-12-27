@@ -132,6 +132,14 @@
 #  undef HAVE_PSSI
 #endif
 
+/* Check if we can register the HDMI-CEC driver */
+
+#define HAVE_CEC              1
+
+#if !defined(CONFIG_STM32_CEC) || !defined(CONFIG_CEC)
+#  undef HAVE_CEC
+#endif
+
 /* NUCLEO-H533RE GPIOs ******************************************************/
 
 /* LED  I/O  Color
@@ -363,6 +371,18 @@ int stm32_camera_setup(void);
 
 #ifdef HAVE_PSSI
 int stm32_pssi_setup(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_cec_setup
+ *
+ * Description:
+ *   Register the HDMI-CEC driver as /dev/cec0.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_CEC
+int stm32_cec_setup(void);
 #endif
 
 #endif /* __ASSEMBLY__ */
