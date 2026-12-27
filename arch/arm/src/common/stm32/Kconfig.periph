@@ -332,6 +332,11 @@ config STM32_DCACHE1
 	depends on STM32_HAVE_DCACHE1
 	bool "DCACHE1"
 	default n
+	---help---
+		Enable DCACHE1, the data cache of the external memories (FMC and
+		OCTOSPI).  On the STM32H5 it is enabled at start-up and the
+		OCTOSPI1 memory-mapped window is invalidated when the QSPI driver
+		enters or leaves the memory-mapped mode.
 
 # RTC peripherals
 

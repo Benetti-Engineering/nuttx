@@ -254,6 +254,10 @@ void __start(void)
     }
 
 #endif
+
+#if defined(CONFIG_ARCH_CHIP_STM32H5) && defined(CONFIG_STM32_DCACHE1)
+  stm32_dcache_enable();
+#endif
   showprogress('D');
 
   /* Then start NuttX */

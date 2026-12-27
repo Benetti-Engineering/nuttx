@@ -40,6 +40,7 @@
 #include "stm32_adc.h"
 #include "stm32_dac.h"
 #include "stm32_dbgmcu.h"
+#include "stm32_dcache.h"
 #include "stm32_dma.h"
 #include "stm32_dts.h"
 #include "stm32_flash.h"
