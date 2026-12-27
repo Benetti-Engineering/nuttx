@@ -37,6 +37,7 @@
 #include <nuttx/spi/qspi.h>
 
 #include "hardware/stm32_memorymap.h"
+#include "stm32_otfdec.h"
 #include "stm32_qspi.h"
 #include "nucleo-h533re.h"
 
@@ -54,6 +55,12 @@
 
 #define W25Q_FAST_READ_QUADIO     0xeb
 #define W25Q_FAST_READ_QUADIO_4BT 0xec
+
+#ifdef CONFIG_NUCLEO_H533RE_OTFDEC_DEMO
+#  define OTFDEC_DEMO_REGION 0
+#  define OTFDEC_DEMO_START  (STM32_OCTOSPI1_BANK + \
+                              CONFIG_NUCLEO_H533RE_OTFDEC_OFFSET)
+#endif
 
 /****************************************************************************
  * Private Types
@@ -83,6 +90,10 @@ static struct qspixip_dev_s g_qspixip =
 {
   .lock = NXMUTEX_INITIALIZER,
 };
+
+#ifdef CONFIG_NUCLEO_H533RE_OTFDEC_PATTERN
+static const char g_pattern[] = "OTFDEC test pattern: plain text\n";
+#endif
 
 /****************************************************************************
  * Private Functions
@@ -211,6 +222,214 @@ static int qspixip_ioctl(FAR struct mtd_dev_s *dev, int cmd,
   return ret;
 }
 
+#ifdef CONFIG_NUCLEO_H533RE_OTFDEC_DEMO
+/****************************************************************************
+ * Name: qspixip_hex2words
+ *
+ * Description:
+ *   Convert a string of 8 * nwords hex digits to words, 8 digits each,
+ *   most significant digit first.
+ *
+ ****************************************************************************/
+
+static int qspixip_hex2words(FAR const char *str, FAR uint32_t *words,
+                             int nwords)
+{
+  int digit;
+  int i;
+
+  if (strlen(str) != 8 * nwords)
+    {
+      return -EINVAL;
+    }
+
+  for (i = 0; i < 8 * nwords; i++)
+    {
+      char c = str[i];
+
+      if (c >= '0' && c <= '9')
+        {
+          digit = c - '0';
+        }
+      else if (c >= 'a' && c <= 'f')
+        {
+          digit = c - 'a' + 10;
+        }
+      else if (c >= 'A' && c <= 'F')
+        {
+          digit = c - 'A' + 10;
+        }
+      else
+        {
+          return -EINVAL;
+        }
+
+      words[i / 8] = (words[i / 8] << 4) | digit;
+    }
+
+  return OK;
+}
+
+/****************************************************************************
+ * Name: qspixip_otfdec_setup
+ *
+ * Description:
+ *   Configure the OTFDEC1 demo region with the test key from Kconfig.
+ *
+ ****************************************************************************/
+
+static int qspixip_otfdec_setup(FAR struct qspixip_dev_s *priv)
+{
+  struct stm32_otfdec_region_s cfg;
+  int ret;
+
+  if (CONFIG_NUCLEO_H533RE_OTFDEC_SIZE == 0 ||
+      CONFIG_NUCLEO_H533RE_OTFDEC_OFFSET +
+      CONFIG_NUCLEO_H533RE_OTFDEC_SIZE > priv->size ||
+      (CONFIG_NUCLEO_H533RE_OTFDEC_OFFSET % priv->erasesize) != 0 ||
+      (CONFIG_NUCLEO_H533RE_OTFDEC_SIZE % priv->erasesize) != 0)
+    {
+      return -EINVAL;
+    }
+
+  memset(&cfg, 0, sizeof(cfg));
+  ret = qspixip_hex2words(CONFIG_NUCLEO_H533RE_OTFDEC_KEY, cfg.key, 4);
+  if (ret < 0)
+    {
+      return ret;
+    }
+
+  ret = qspixip_hex2words(CONFIG_NUCLEO_H533RE_OTFDEC_NONCE, cfg.nonce, 2);
+  if (ret < 0)
+    {
+      return ret;
+    }
+
+  cfg.start   = OTFDEC_DEMO_START;
+  cfg.end     = OTFDEC_DEMO_START + CONFIG_NUCLEO_H533RE_OTFDEC_SIZE - 1;
+  cfg.version = CONFIG_NUCLEO_H533RE_OTFDEC_VERSION;
+  cfg.mode    = STM32_OTFDEC_MODE_ALL;
+
+  ret = stm32_otfdec_initialize();
+  if (ret < 0)
+    {
+      return ret;
+    }
+
+  return stm32_otfdec_region_config(OTFDEC_DEMO_REGION, &cfg, 0);
+}
+#endif
+
+#ifdef CONFIG_NUCLEO_H533RE_OTFDEC_PATTERN
+/****************************************************************************
+ * Name: qspixip_pattern
+ *
+ * Description:
+ *   Fill a buffer with the test pattern as found at a flash offset.
+ *
+ ****************************************************************************/
+
+static void qspixip_pattern(FAR uint8_t *buf, uint32_t offset, size_t len)
+{
+  size_t i;
+
+  for (i = 0; i < len; i++)
+    {
+      buf[i] = g_pattern[(offset + i) % (sizeof(g_pattern) - 1)];
+    }
+}
+
+/****************************************************************************
+ * Name: qspixip_otfdec_pattern
+ *
+ * Description:
+ *   Program the encrypted test pattern to the demo region unless the
+ *   window already reads it back decrypted.
+ *
+ ****************************************************************************/
+
+static int qspixip_otfdec_pattern(FAR struct qspixip_dev_s *priv)
+{
+  FAR const uint8_t *window = (FAR const uint8_t *)OTFDEC_DEMO_START;
+  FAR uint8_t *buf;
+  uint32_t offset;
+  uint32_t size = priv->erasesize;
+  bool match = true;
+  ssize_t nblocks;
+  int ret = OK;
+
+  buf = kmm_malloc(size);
+  if (buf == NULL)
+    {
+      return -ENOMEM;
+    }
+
+  for (offset = 0; offset < CONFIG_NUCLEO_H533RE_OTFDEC_SIZE && match;
+       offset += size)
+    {
+      qspixip_pattern(buf, offset, size);
+      match = memcmp(window + offset, buf, size) == 0;
+    }
+
+  if (match)
+    {
+      syslog(LOG_INFO, "OTFDEC: test pattern already in place\n");
+      goto out;
+    }
+
+  nblocks = size / priv->blocksize;
+  for (offset = 0; offset < CONFIG_NUCLEO_H533RE_OTFDEC_SIZE;
+       offset += size)
+    {
+      uint32_t foff = CONFIG_NUCLEO_H533RE_OTFDEC_OFFSET + offset;
+
+      qspixip_pattern(buf, offset, size);
+      ret = stm32_otfdec_encrypt(OTFDEC_DEMO_REGION, (FAR uint32_t *)buf,
+                                 (FAR uint32_t *)buf, size / 4,
+                                 OTFDEC_DEMO_START + offset);
+      if (ret < 0)
+        {
+          goto out;
+        }
+
+      ret = qspixip_erase(&priv->mtd, foff / size, 1);
+      if (ret < 0)
+        {
+          goto out;
+        }
+
+      ret = qspixip_bwrite(&priv->mtd, foff / priv->blocksize, nblocks,
+                           buf);
+      if (ret != nblocks)
+        {
+          ret = ret < 0 ? ret : -EIO;
+          goto out;
+        }
+
+      ret = OK;
+    }
+
+  for (offset = 0; offset < CONFIG_NUCLEO_H533RE_OTFDEC_SIZE;
+       offset += size)
+    {
+      qspixip_pattern(buf, offset, size);
+      if (memcmp(window + offset, buf, size) != 0)
+        {
+          ret = -EIO;
+          break;
+        }
+    }
+
+  syslog(ret < 0 ? LOG_ERR : LOG_INFO,
+         "OTFDEC: test pattern programmed, read back %s\n",
+         ret < 0 ? "wrong" : "decrypted");
+
+out:
+  kmm_free(buf);
+  return ret;
+}
+#endif
+
 /****************************************************************************
  * Public Functions
  ****************************************************************************/
@@ -219,9 +438,9 @@ static int qspixip_ioctl(FAR struct mtd_dev_s *dev, int cmd,
  * Name: stm32_qspixip_initialize
  *
  * Description:
- *   Put OCTOSPI1 in memory-mapped mode and return an MTD device that
- *   wraps the W25QXXXJV one and leaves the memory-mapped mode around each
- *   of its operations.
+ *   Put OCTOSPI1 in memory-mapped mode, with the OTFDEC1 demo region if
+ *   enabled, and return an MTD device that wraps the W25QXXXJV one and
+ *   leaves the memory-mapped mode around each of its operations.
  *
  ****************************************************************************/
 
@@ -275,8 +494,29 @@ FAR struct mtd_dev_s *stm32_qspixip_initialize(FAR struct qspi_dev_s *qspi,
   priv->mtd.ioctl  = qspixip_ioctl;
   priv->mtd.name   = "qspixip";
 
+#ifdef CONFIG_NUCLEO_H533RE_OTFDEC_DEMO
+  /* Configure the region before the window is accessed */
+
+  ret = qspixip_otfdec_setup(priv);
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: OTFDEC demo region failed: %d\n", ret);
+    }
+#endif
+
   qspixip_map(priv);
   syslog(LOG_INFO, "QSPI flash mapped at 0x%08x\n", STM32_OCTOSPI1_BANK);
+
+#ifdef CONFIG_NUCLEO_H533RE_OTFDEC_PATTERN
+  if (ret >= 0)
+    {
+      ret = qspixip_otfdec_pattern(priv);
+      if (ret < 0)
+        {
+          syslog(LOG_ERR, "ERROR: OTFDEC test pattern failed: %d\n", ret);
+        }
+    }
+#endif
 
   return &priv->mtd;
 }

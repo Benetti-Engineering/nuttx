@@ -71,6 +71,64 @@ config NUCLEO_H533RE_QSPI_XIP_TIMEOUT
 		for this many cycles.  0 keeps nCS asserted, and the flash in a
 		read, until the next access outside the prefetched data.
 
+config NUCLEO_H533RE_OTFDEC_DEMO
+	bool "OTFDEC demo region (test key)"
+	default n
+	depends on STM32_OTFDEC1
+	---help---
+		Configure OTFDEC1 region 1 over part of the flash with the key and
+		nonce below, before entering memory-mapped mode, so that data
+		stored there encrypted is read decrypted at 0x90000000.  The key
+		is stored in the firmware image in clear: this is a test of the
+		hardware, never use it to protect anything.
+
+if NUCLEO_H533RE_OTFDEC_DEMO
+
+config NUCLEO_H533RE_OTFDEC_OFFSET
+	hex "Region offset in the flash"
+	default 0x0
+	---help---
+		Offset of the region from the start of the flash.  It must be a
+		multiple of 4 KiB.
+
+config NUCLEO_H533RE_OTFDEC_SIZE
+	hex "Region size"
+	default 0x1000
+	---help---
+		Size of the region, a multiple of 4 KiB.
+
+config NUCLEO_H533RE_OTFDEC_KEY
+	string "TEST key (32 hex digits)"
+	default "0123456789abcdef0123456789abcdef"
+	---help---
+		128-bit test key, as the values of the KEYR0, KEYR1, KEYR2 and
+		KEYR3 registers in this order, 8 hex digits each.  It is in the
+		firmware image in clear: never use a production key here.
+
+config NUCLEO_H533RE_OTFDEC_NONCE
+	string "Nonce (16 hex digits)"
+	default "0000000000000001"
+	---help---
+		64-bit nonce, as the values of the NONCER0 and NONCER1 registers
+		in this order, 8 hex digits each.
+
+config NUCLEO_H533RE_OTFDEC_VERSION
+	int "Firmware version"
+	default 0
+	range 0 65535
+
+config NUCLEO_H533RE_OTFDEC_PATTERN
+	bool "Program an encrypted test pattern"
+	default n
+	---help---
+		At boot, if the region does not already read back decrypted as a
+		test pattern, encrypt the pattern with OTFDEC1 and program it to
+		the region through /dev/qspiflash0, erasing the region first.
+		The flash then holds the cipher text, readable through
+		/dev/qspiflash0, and the window the plain text.
+
+endif # NUCLEO_H533RE_OTFDEC_DEMO
+
 endif # NUCLEO_H533RE_QSPI_XIP
 
 endif # ARCH_BOARD_NUCLEO_H533RE
