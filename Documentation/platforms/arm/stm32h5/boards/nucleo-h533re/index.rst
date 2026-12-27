@@ -76,6 +76,8 @@ DCMI        PC6, PC7, PC8, PC9, PC11, PB6, PB8, PB4     Camera module, see
 PSSI        DCMI D0..D7 pins, PA6 (PDCK), PA4 (DE),     ``/dev/pssi0``, see
             PB7 (RDY)                                   ``pssi``
 RTC         LSE                                         ``/dev/rtc0``
+CEC         PA15 (CN7-17)                               ``/dev/cec0``,
+                                                        external pull-up
 BKPSRAM     Internal (2 KB backup SRAM)                 ``/dev/bbsram0..1``
 RNG         Internal                                    ``/dev/random``
 AES         Internal                                    ``/dev/crypto``
@@ -192,6 +194,42 @@ capture
 NSH with TIM4 configured as a capture (PWM input) timer on Arduino D15
 (PB6).  The frequency and duty cycle of the input signal can be read with
 the ``cap`` example.
+
+cec
+---
+
+NSH with the HDMI-CEC peripheral registered as ``/dev/cec0`` (see
+:doc:`/os/drivers/character/cec`) and the ``cec`` tool.  The CEC line is
+PA15 on ST morpho CN7-17.  Wire it to an HDMI connector (or an HDMI
+breakout) plugged into the TV:
+
+=================  ==========================================
+NUCLEO-H533RE      HDMI connector
+=================  ==========================================
+CN7-17 (PA15)      Pin 13, CEC
+GND (e.g. CN7-19)  Pin 17, DDC/CEC ground
+=================  ==========================================
+
+The pin is open-drain and the driver does not enable the internal pull-up:
+add a 27 kOhm resistor from the line to 3.3 V (e.g. CN7-16), as the HDMI
+specification asks of every CEC device.  The CEC kernel clock is the
+32.768 kHz LSE crystal of the board.
+
+Commands to try with a TV (logical address 0): claim the first free
+playback device address, turn the TV on, make the board the active source,
+put the TV in standby and print the next five frames received::
+
+    nsh> cec claim 4 8 11
+    nsh> cec send 0 04
+    nsh> cec send 15 82 10 00
+    nsh> cec send 0 36
+    nsh> cec monitor 5
+
+``04`` is <Image View On>, ``82 10 00`` <Active Source> with the physical
+address 1.0.0.0 (HDMI input 1) and ``36`` <Standby>.  ``cec monitor -a``
+also shows the frames between other devices.  The logical addresses stay
+set when the tool exits, but the device only acknowledges frames while
+``/dev/cec0`` is open.
 
 crypto
 ------
