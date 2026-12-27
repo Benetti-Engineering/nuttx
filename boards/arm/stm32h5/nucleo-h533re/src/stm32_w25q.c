@@ -74,6 +74,18 @@ int stm32_w25qxxxjv_setup(void)
       return -ENODEV;
     }
 
+#ifdef CONFIG_NUCLEO_H533RE_QSPI_XIP
+  /* Map the flash at 0x90000000; the MTD device then leaves the
+   * memory-mapped mode around each of its operations.
+   */
+
+  mtd = stm32_qspixip_initialize(qspi, mtd);
+  if (mtd == NULL)
+    {
+      return -ENODEV;
+    }
+#endif
+
   ret = register_mtddriver("/dev/qspiflash0", mtd, 0755, NULL);
   if (ret < 0)
     {

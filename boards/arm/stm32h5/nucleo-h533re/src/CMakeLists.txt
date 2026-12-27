@@ -64,6 +64,10 @@ if(CONFIG_STM32_QSPI1 AND CONFIG_MTD_W25QXXXJV)
   list(APPEND SRCS stm32_w25q.c)
 endif()
 
+if(CONFIG_NUCLEO_H533RE_QSPI_XIP)
+  list(APPEND SRCS stm32_qspixip.c)
+endif()
+
 if(CONFIG_STM32_USBFS_HOST AND CONFIG_USBHOST)
   list(APPEND SRCS stm32_usbhost.c)
 endif()

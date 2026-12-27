@@ -310,6 +310,22 @@ int stm32_w25qxxxjv_setup(void);
 #endif
 
 /****************************************************************************
+ * Name: stm32_qspixip_initialize
+ *
+ * Description:
+ *   Map the OCTOSPI1 flash at 0x90000000 and return the MTD device to
+ *   register in place of the W25QXXXJV one.
+ *
+ ****************************************************************************/
+
+#if defined(HAVE_W25QXXXJV) && defined(CONFIG_NUCLEO_H533RE_QSPI_XIP)
+struct qspi_dev_s;
+struct mtd_dev_s;
+FAR struct mtd_dev_s *stm32_qspixip_initialize(FAR struct qspi_dev_s *qspi,
+                                               FAR struct mtd_dev_s *lower);
+#endif
+
+/****************************************************************************
  * Name: stm32_usbhost_initialize
  *
  * Description:

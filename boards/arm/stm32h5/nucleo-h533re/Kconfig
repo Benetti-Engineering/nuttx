@@ -47,4 +47,30 @@ config NUCLEO_H533RE_EDATA_NSECTORS
 		the last sectors of flash bank 2, which are no longer usable as
 		program flash.  Enabling EDATA reprograms the option bytes once.
 
+config NUCLEO_H533RE_QSPI_XIP
+	bool "Map the external QSPI flash at 0x90000000"
+	default n
+	depends on STM32_QSPI1 && MTD_W25QXXXJV
+	---help---
+		Once /dev/qspiflash0 is registered, put OCTOSPI1 in memory-mapped
+		mode with the quad I/O fast read command (0xeb, or 0xec for 4-byte
+		addresses) that the W25QXXXJV driver uses, so that the flash can
+		be read, and code executed, at 0x90000000.  Erase and program
+		need the indirect mode: every /dev/qspiflash0 operation leaves the
+		memory-mapped mode for its duration, so the window must not be
+		accessed meanwhile, which rules out executing from it then.
+
+if NUCLEO_H533RE_QSPI_XIP
+
+config NUCLEO_H533RE_QSPI_XIP_TIMEOUT
+	int "nCS release timeout (OCTOSPI1 clock cycles)"
+	default 256
+	range 0 65535
+	---help---
+		Release nCS when the memory-mapped window has not been accessed
+		for this many cycles.  0 keeps nCS asserted, and the flash in a
+		read, until the next access outside the prefetched data.
+
+endif # NUCLEO_H533RE_QSPI_XIP
+
 endif # ARCH_BOARD_NUCLEO_H533RE

@@ -64,6 +64,10 @@ ifeq ($(CONFIG_STM32_QSPI1)$(CONFIG_MTD_W25QXXXJV),yy)
 CSRCS += stm32_w25q.c
 endif
 
+ifeq ($(CONFIG_NUCLEO_H533RE_QSPI_XIP),y)
+CSRCS += stm32_qspixip.c
+endif
+
 ifeq ($(CONFIG_STM32_USBFS_HOST)$(CONFIG_USBHOST),yy)
 CSRCS += stm32_usbhost.c
 endif
