@@ -81,6 +81,7 @@ SAES        Internal                                    ``/dev/crypto``
 HASH        Internal                                    ``/dev/crypto``
 PKA         Internal                                    ``/dev/crypto``
 CRC         Internal                                    ``/dev/crypto``
+VREFBUF     Not usable, see below                       VREF+ is VDDA
 IWDG        Internal                                    ``/dev/watchdog0``
 WWDG        Internal                                    ``/dev/watchdog1``
 ==========  ==========================================  =====================
@@ -101,6 +102,16 @@ There is no CAN transceiver, external flash or SD card slot on the board.
 FDCAN, OCTOSPI1 and SDMMC1 require external hardware connected to the pins
 listed above.  The board cannot supply VBUS in USB host mode: the USB
 device must be powered externally.
+
+The voltage reference buffer (``CONFIG_STM32_VREFBUF``) must not be
+enabled on this board.  In the LQFP64 package of the STM32H533RE, VREF+
+has no pin of its own: it is bonded to VDDA inside the package (pin 13,
+VDDA/VREF+), and the STM32H533 datasheet (DS14539) requires the buffer to
+be kept disabled in such packages.  The ADC and DAC reference is VDDA,
+3.3 V from VDD_MCU through R33 (UM3121).  No board change frees VREF+:
+removing R33 only lets the whole analog supply (AVDD, CN10 pin 7) be fed
+externally.  With ``CONFIG_STM32_VREFBUF_INTERNAL`` the buffer would drive
+against VDDA.  No configuration of this board enables it.
 
 Configurations
 ==============
