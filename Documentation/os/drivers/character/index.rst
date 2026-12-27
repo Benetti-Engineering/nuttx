@@ -59,6 +59,7 @@ Character device drivers have these properties:
   analog/index.rst
   bch.rst
   can.rst
+  cec.rst
   contactless.rst
   crypto/index.rst
   eeprom.rst
