@@ -88,6 +88,10 @@ if(CONFIG_STM32_PKA)
   list(APPEND SRCS stm32_pka.c)
 endif()
 
+if(CONFIG_STM32_UCPD1)
+  list(APPEND SRCS stm32_ucpd.c)
+endif()
+
 if(CONFIG_STM32_TIMX_CAP)
   list(APPEND SRCS stm32_capture.c)
   if(CONFIG_CAPTURE)

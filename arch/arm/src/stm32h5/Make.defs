@@ -96,6 +96,10 @@ ifeq ($(CONFIG_STM32_PKA),y)
 CHIP_CSRCS += stm32_pka.c
 endif
 
+ifeq ($(CONFIG_STM32_UCPD1),y)
+CHIP_CSRCS += stm32_ucpd.c
+endif
+
 ifeq ($(CONFIG_STM32_TIMX_CAP),y)
 CHIP_CSRCS += stm32_capture.c
 ifeq ($(CONFIG_CAPTURE),y)

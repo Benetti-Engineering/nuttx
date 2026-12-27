@@ -1054,6 +1054,12 @@ config STM32_UCPD1
 	depends on STM32_HAVE_UCPD1
 	bool "UCPD1"
 	default n
+	select USBMISC if ARCH_CHIP_STM32H5
+	select USBMISC_TYPEC if ARCH_CHIP_STM32H5
+	---help---
+		USB Type-C and Power Delivery interface.  On STM32H5 this adds a
+		Type-C port and PD PHY driver (include/nuttx/usb/typec.h) that
+		takes over the CC lines from the dead battery pull-downs.
 
 # CEC peripherals
 
