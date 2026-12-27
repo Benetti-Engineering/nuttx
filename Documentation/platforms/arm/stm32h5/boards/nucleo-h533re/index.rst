@@ -80,6 +80,7 @@ AES         Internal                                    ``/dev/crypto``
 SAES        Internal                                    ``/dev/crypto``
 HASH        Internal                                    ``/dev/crypto``
 PKA         Internal                                    ``/dev/crypto``
+CRC         Internal                                    ``/dev/crypto``
 IWDG        Internal                                    ``/dev/watchdog0``
 WWDG        Internal                                    ``/dev/watchdog1``
 ==========  ==========================================  =====================
@@ -182,8 +183,9 @@ the ``cap`` example.
 crypto
 ------
 
-NSH with the HASH, AES and SAES registered with the cryptodev framework
-(``/dev/crypto``) and the crypto tests of ``apps/testing/drivers/crypto``.
+NSH with the HASH, AES, SAES and CRC registered with the cryptodev
+framework (``/dev/crypto``) and the crypto tests of
+``apps/testing/drivers/crypto``.
 The hardware handles SHA-1, SHA-224, SHA-256, SHA-384, SHA-512, their
 HMAC, and AES-CBC and AES-CTR with 128 and 256-bit keys; 192-bit AES keys
 are handled in software (``CONFIG_CRYPTO_SW_AES``).  The HASH has no MD5.
@@ -204,6 +206,21 @@ The AES-ECB, AES-CBC and AES-CTR test of the crypto API also runs at boot
   MD5 and RIPEMD-160 cases of this test report a failure: there is no
   software driver in this configuration and the HASH does not support
   them.
+- ``crc8``, ``crc16``, ``crc32``: CRC-8, CRC-16 and CRC-32 with several
+  polynomials, initial values, final XOR values and reflections, in one
+  request and in several requests.
+
+The CRC unit (``CONFIG_STM32_CRC``) gives the same results as the
+software ``CRYPTO_CRC8``, ``CRYPTO_CRC16`` and ``CRYPTO_CRC32`` and takes
+the same session keys.  It has no final XOR and no even polynomials: the
+final XOR and the output reflection are done in software, and even
+polynomials (for example the 0xa6 case of ``crc8``) are computed in
+software by the driver.
+
+The crypto framework uses the first registered driver that supports an
+algorithm, and the software driver registers first: the hardware drivers
+are only used when ``CONFIG_CRYPTO_CRYPTODEV_SOFTWARE_CRYPTO`` is
+disabled, as in this configuration.
 
 dac
 ---
