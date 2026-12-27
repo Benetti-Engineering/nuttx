@@ -265,7 +265,8 @@
  *   PB6, PB7    I2C1, I3C1, LPUART1, TIM4 capture, FDCAN1_TX (PB7)
  *   PB3         TIM2_CH2, I2C2_SDA
  *   PB10        I2C2_SCL, OCTOSPI1_NCS
- *   PB14, PB15  USART1, SPI2, I2S2, TIM12_CH1 (PB14)
+ *   PB13        SPI2, I2S2, USART3_CTS, FDCAN2_TX, UCPD1_CC1
+ *   PB14, PB15  USART1, SPI2, I2S2, TIM12_CH1 (PB14), UCPD1_CC2 (PB14)
  *   PA0, PA1    ADC1, SPI4, OCTOSPI1_IO3 (PA1)
  *   PB0, PB1    ADC1, OCTOSPI1_IO1/IO0
  *   PC0, PC1    ADC1, SPI4
@@ -554,6 +555,20 @@
 #define GPIO_FDCAN1_TX   GPIO_FDCAN1_TX_2    /* PB7 */
 #define GPIO_FDCAN2_RX   GPIO_FDCAN2_RX_3    /* PB12 */
 #define GPIO_FDCAN2_TX   GPIO_FDCAN2_TX_4    /* PB13 */
+
+/* UCPD1 (USB Type-C and Power Delivery).  The CC pins are fixed:
+ *
+ *   UCPD1_CC1  PB13  ST morpho CN10-30
+ *   UCPD1_CC2  PB14  ST morpho CN10-28, Arduino D1
+ *
+ * They are not wired to the USB Type-C connector CN3, whose CC lines have
+ * 5.1 kOhm pull-downs (UM3121): an external Type-C receptacle must be
+ * connected to them.  UCPD1 excludes SPI2, I2S2, USART1, FDCAN2, the
+ * USART3 flow control and the TIM8/TIM12 channels on PB14.
+ */
+
+#define GPIO_UCPD1_CC1   GPIO_UCPD1_CC1_0    /* PB13 */
+#define GPIO_UCPD1_CC2   GPIO_UCPD1_CC2_0    /* PB14 */
 
 /* OCTOSPI1 used in Quad-SPI mode.  There is no flash on the board; an
  * external one must be connected.

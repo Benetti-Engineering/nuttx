@@ -343,6 +343,16 @@ int stm32_bringup(void)
     }
 #endif
 
+#ifdef HAVE_UCPD
+  /* Register the UCPD1 Type-C port as /dev/typec0 */
+
+  ret = stm32_ucpd_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_ucpd_setup() failed: %d\n", ret);
+    }
+#endif
+
   UNUSED(ret);
   return OK;
 }

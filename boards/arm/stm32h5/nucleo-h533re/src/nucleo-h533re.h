@@ -140,6 +140,14 @@
 #  undef HAVE_CEC
 #endif
 
+/* Check if we can register the UCPD1 Type-C port */
+
+#define HAVE_UCPD             1
+
+#if !defined(CONFIG_STM32_UCPD1) || !defined(CONFIG_USBMISC_TYPEC)
+#  undef HAVE_UCPD
+#endif
+
 /* NUCLEO-H533RE GPIOs ******************************************************/
 
 /* LED  I/O  Color
@@ -383,6 +391,18 @@ int stm32_pssi_setup(void);
 
 #ifdef HAVE_CEC
 int stm32_cec_setup(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_ucpd_setup
+ *
+ * Description:
+ *   Initialize UCPD1 and register it as /dev/typec0.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_UCPD
+int stm32_ucpd_setup(void);
 #endif
 
 #endif /* __ASSEMBLY__ */
