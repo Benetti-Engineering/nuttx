@@ -65,6 +65,8 @@ LPTIM1      Internal                                    ``/dev/lptimer1``
 FDCAN1      PB8 (RX), PB7 (TX, D14)                     External transceiver
 FDCAN2      PB12 (RX), PB13 (TX)                        External transceiver
 USB FS      PA11 (DM), PA12 (DP)                        Device or host
+UCPD1       PB13 (CC1), PB14 (CC2, D1)                  ``/dev/typec0``,
+                                                        external receptacle
 OCTOSPI1    PB2 (CLK), PB10 (NCS), PB1 (IO0),           External flash,
             PB0 (IO1), PC2 (IO2), PA1 (IO3)             Quad-SPI mode
 SDMMC1      PC8..PC11 (D0..D3), PC12 (CK), PD2 (CMD)    External card slot
@@ -501,6 +503,52 @@ timer
 NSH with TIM6 registered as ``/dev/timer6`` and LPTIM1 as
 ``/dev/lptimer1``.  They can be tested with the ``timer`` example, for
 example ``timer -d /dev/lptimer1``.
+
+ucpd
+----
+
+NSH with UCPD1 registered as a USB Type-C port and PD PHY
+(``/dev/typec0``, see :doc:`/os/drivers/special/usbmisc`) and the ``typec``
+example.  UCPD1 starts as a sink, with Rd on both CC lines.
+
+The UCPD1 CC pins, PB13 and PB14, are not connected to the USB Type-C
+connector CN3: its CC lines have fixed 5.1 kOhm pull-downs, which is what
+makes the board a USB device.  UCPD1 therefore needs an external USB
+Type-C receptacle (a breakout board) wired as follows; VBUS of the
+receptacle is left unconnected, the board is powered from the ST-LINK:
+
+==========  ======  =============================
+Receptacle  Pin     Connector
+==========  ======  =============================
+CC1         PB13    ST morpho CN10-30
+CC2         PB14    ST morpho CN10-28, Arduino D1
+GND         GND     ST morpho CN10-20
+==========  ======  =============================
+
+PB13 and PB14 are not available for SPI2, I2S2, USART1, FDCAN2 or the
+USART3 flow control in this configuration.  At reset the dead battery
+pull-downs of the STM32H5 present Rd on PB13/PB14; the driver programs Rd
+in UCPD1 first and only then disables them, so a source sees Rd all the
+time.  Without ``CONFIG_STM32_UCPD1`` the pins are not touched.
+
+Plug a USB PD charger into the receptacle and run ``typec``.  It prints
+the attach state, the orientation and the Rp current of the charger, then
+the messages received, for example the Source_Capabilities that the
+charger sends after the attach, with its power data objects.  The output
+should look like this::
+
+  nsh> typec -t 10
+  detached: CC1 open, CC2 open
+  attached: CC1 Rp-3.0A, CC2 open, orientation CC1, Rp 3.0A
+  SOP Source_Capabilities (type 1) id 0 rev 3.0: ...
+    PDO1 fixed 5000 mV, 3000 mA
+    ...
+
+The driver acknowledges each message with a GoodCRC; without a Request
+the charger sends a Hard Reset after tSenderResponse (about 30 ms) and
+starts again.  ``typec -r`` answers the first Source_Capabilities with a Request
+for PDO1 (5 V, at most 500 mA), after which the charger should send
+Accept and PS_RDY.
 
 usbhost
 -------
