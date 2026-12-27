@@ -125,6 +125,7 @@
 #define _RPTUNBASE      (0x50) /* Remote processor tunneling ioctl commands */
 #define _VIRTIOBASE     (0x51) /* VirtIO ioctl commands */
 #define _CECBASE        (0x52) /* HDMI-CEC driver ioctl commands */
+#define _TYPECBASE      (0x53) /* USB Type-C port and PD PHY ioctl commands */
 #define _WLIOCBASE      (0x8b) /* Wireless modules ioctl network commands */
 #define _DMABUFBASE     (0x8d) /* DMA-Buf modules ioctl commands */
 
@@ -1304,6 +1305,16 @@
 #define _CECIOCR(nr,t)        _IOR(_CECBASE,nr,t)
 #define _CECIOCW(nr,t)        _IOW(_CECBASE,nr,t)
 #define _CECIOCWR(nr,t)       _IOWR(_CECBASE,nr,t)
+
+/* USB Type-C port and PD PHY driver ioctl definitions **********************/
+
+/* see nuttx/include/nuttx/usb/typec.h */
+
+#define _TYPECIOCVALID(c)     (_IOC_TYPE(c)==_TYPECBASE)
+#define _TYPECIOC(nr)         _IO(_TYPECBASE,nr)
+#define _TYPECIOCR(nr,t)      _IOR(_TYPECBASE,nr,t)
+#define _TYPECIOCW(nr,t)      _IOW(_TYPECBASE,nr,t)
+#define _TYPECIOCWR(nr,t)     _IOWR(_TYPECBASE,nr,t)
 
 /* DMA-Buf driver ioctl definitions *****************************************/
 

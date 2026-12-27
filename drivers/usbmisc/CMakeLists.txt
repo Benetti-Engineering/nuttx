@@ -41,5 +41,9 @@ if(CONFIG_USBMISC)
     list(APPEND SRCS stusb4500.c)
   endif()
 
+  if(CONFIG_USBMISC_TYPEC)
+    list(APPEND SRCS typec_upper.c)
+  endif()
+
   target_sources(drivers PRIVATE ${SRCS})
 endif()

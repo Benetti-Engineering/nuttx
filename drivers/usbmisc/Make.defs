@@ -40,6 +40,10 @@ ifeq ($(CONFIG_STUSB4500),y)
   CSRCS += stusb4500.c
 endif
 
+ifeq ($(CONFIG_USBMISC_TYPEC),y)
+  CSRCS += typec_upper.c
+endif
+
 # Include USB miscellaneous build support
 
 DEPPATH += --dep-path usbmisc

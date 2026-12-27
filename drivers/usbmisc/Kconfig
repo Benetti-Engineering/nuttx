@@ -138,4 +138,31 @@ config STUSB4500_NPOLLWAITERS
 
 endif
 
+config USBMISC_TYPEC
+	bool "USB Type-C port and Power Delivery PHY driver"
+	default n
+	---help---
+		Character driver for a USB Type-C port controller with a built-in
+		USB PD PHY (e.g. the STM32 UCPD): set the CC terminations, read
+		the port state (attach, orientation, Rp current) and send and
+		receive raw PD messages.  There is no PD policy engine.  See
+		include/nuttx/usb/typec.h.
+
+if USBMISC_TYPEC
+
+config USBMISC_TYPEC_RXQUEUE
+	int "Received message queue size"
+	default 8
+	range 1 255
+	---help---
+		Number of received PD messages queued for read().
+
+config USBMISC_TYPEC_NPOLLWAITERS
+	int "Number of waiters to poll"
+	default 2
+	---help---
+		Maximum number of threads that can be waiting on poll()
+
+endif
+
 endif # USBMISC
