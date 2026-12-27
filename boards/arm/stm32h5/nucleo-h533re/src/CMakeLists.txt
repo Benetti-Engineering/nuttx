@@ -87,6 +87,10 @@ if(CONFIG_STM32_DCMI
   list(APPEND SRCS stm32_camera.c)
 endif()
 
+if(CONFIG_STM32_PSSI)
+  list(APPEND SRCS stm32_pssi.c)
+endif()
+
 target_sources(board PRIVATE ${SRCS})
 
 set_property(GLOBAL PROPERTY LD_SCRIPT "${NUTTX_BOARD_DIR}/scripts/flash.ld")

@@ -653,6 +653,25 @@
 #define GPIO_CAMERA_XCLK     (GPIO_MCO1_0 | GPIO_SPEED_50MHZ)
 #define BOARD_CAMERA_MCO1    (RCC_CFGR1_MCO1SEL_HSI | RCC_CFGR1_MCO1PRE(2))
 
+/* PSSI: the pins of the DCMI, with the same alternate function (AF13):
+ * D0-D7 as above, PDCK on PA6 (Arduino D12, DCMI PIXCLK), RDY on PB7
+ * (Arduino D14, DCMI VSYNC) and DE on PA4 (DCMI HSYNC), which is not on a
+ * connector and must be wired by hand to the MCU pin.  D12 and D13 have no
+ * pin on the LQFP64 package, so only 8 data lines are possible.
+ */
+
+#define GPIO_PSSI_D0      GPIO_PSSI_D0_2      /* PC6 */
+#define GPIO_PSSI_D1      GPIO_PSSI_D1_2      /* PC7 */
+#define GPIO_PSSI_D2      GPIO_PSSI_D2_2      /* PC8 */
+#define GPIO_PSSI_D3      GPIO_PSSI_D3_2      /* PC9 */
+#define GPIO_PSSI_D4      GPIO_PSSI_D4_1      /* PC11 */
+#define GPIO_PSSI_D5      GPIO_PSSI_D5_1      /* PB6 */
+#define GPIO_PSSI_D6      GPIO_PSSI_D6_1      /* PB8 */
+#define GPIO_PSSI_D7      GPIO_PSSI_D7_1      /* PB4 */
+#define GPIO_PSSI_PDCK    GPIO_PSSI_PDCK_1    /* PA6 */
+#define GPIO_PSSI_DE      GPIO_PSSI_DE_1      /* PA4 */
+#define GPIO_PSSI_RDY     GPIO_PSSI_RDY_1     /* PB7 */
+
 /****************************************************************************
  * Public Data
  ****************************************************************************/

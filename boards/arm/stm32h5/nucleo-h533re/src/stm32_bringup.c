@@ -323,6 +323,16 @@ int stm32_bringup(void)
     }
 #endif
 
+#ifdef HAVE_PSSI
+  /* Register the PSSI as /dev/pssi0 */
+
+  ret = stm32_pssi_setup();
+  if (ret < 0)
+    {
+      syslog(LOG_ERR, "ERROR: stm32_pssi_setup() failed: %d\n", ret);
+    }
+#endif
+
   UNUSED(ret);
   return OK;
 }

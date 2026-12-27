@@ -124,6 +124,14 @@
 #  undef HAVE_CAMERA
 #endif
 
+/* Check if we can register the PSSI character device */
+
+#define HAVE_PSSI             1
+
+#if !defined(CONFIG_STM32_PSSI)
+#  undef HAVE_PSSI
+#endif
+
 /* NUCLEO-H533RE GPIOs ******************************************************/
 
 /* LED  I/O  Color
@@ -343,6 +351,18 @@ int stm32_i2schar_setup(int minor);
 
 #ifdef HAVE_CAMERA
 int stm32_camera_setup(void);
+#endif
+
+/****************************************************************************
+ * Name: stm32_pssi_setup
+ *
+ * Description:
+ *   Register the PSSI as the character device /dev/pssi0.
+ *
+ ****************************************************************************/
+
+#ifdef HAVE_PSSI
+int stm32_pssi_setup(void);
 #endif
 
 #endif /* __ASSEMBLY__ */
