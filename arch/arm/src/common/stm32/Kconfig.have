@@ -290,6 +290,9 @@ config STM32_HAVE_IP_DCMI_V1
 config STM32_HAVE_DCMIPP
 	bool
 
+config STM32_HAVE_PSSI
+	bool
+
 # DFSDM capabilities
 
 config STM32_HAVE_MDF1

@@ -1244,6 +1244,15 @@ config STM32_DCMI
 		modules and CMOS sensors through an 8-bit to 14-bit parallel interface,
 		to receive video data.
 
+config STM32_PSSI
+	bool "PSSI"
+	depends on STM32_HAVE_PSSI && !STM32_DCMI
+	---help---
+		Parallel synchronous slave interface: receives or transmits 8-bit
+		or 16-bit data on the clock of an external master, with optional
+		data enable and ready signals.  It shares its pins, clock and
+		interrupt with the DCMI, so only one of them can be enabled.
+
 config STM32_DCMIPP
 	bool "DCMIPP"
 	depends on STM32_HAVE_DCMIPP && VIDEO_STREAM

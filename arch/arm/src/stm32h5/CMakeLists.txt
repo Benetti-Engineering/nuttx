@@ -76,6 +76,10 @@ if(CONFIG_STM32_DCMI)
   list(APPEND SRCS stm32_dcmi.c)
 endif()
 
+if(CONFIG_STM32_PSSI)
+  list(APPEND SRCS stm32_pssi.c)
+endif()
+
 if(CONFIG_STM32_PWM)
   list(APPEND SRCS stm32_pwm.c)
 endif()
