@@ -384,6 +384,62 @@ config STM32_EDATA
 		than user flash, which makes it suitable for configuration storage
 		such as NVS (MTD_CONFIG_NVS).
 
+config STM32_VREFBUF
+	bool "Voltage reference buffer (VREFBUF)"
+	default n
+	---help---
+		Configure the voltage reference buffer at start-up with
+		stm32_vrefbuf_initialize(): either the internal reference driven
+		on the VREF+ pin, the reference of the ADC and DAC, or the buffer
+		off with VREF+ an input for an external reference.
+
+		WARNING: with the internal reference the buffer drives VREF+.  If
+		the board ties VREF+ to VDDA or to another supply, the buffer
+		drives against that supply.  In some packages, the LQFP64 of the
+		STM32H533RE (NUCLEO-H533RE) among them, VREF+ is bonded to VDDA
+		inside the package and ST requires the buffer to be kept
+		disabled.  Only enable the internal reference when VREF+ is a
+		separate pin that the board does not connect to a supply.
+
+if STM32_VREFBUF
+
+choice
+	prompt "VREFBUF mode"
+	default STM32_VREFBUF_EXTERNAL
+
+config STM32_VREFBUF_EXTERNAL
+	bool "Buffer off, external reference on VREF+"
+	---help---
+		The buffer is off and VREF+ is high impedance (the reset state).
+		The ADC and DAC use the voltage applied to VREF+.
+
+config STM32_VREFBUF_INTERNAL
+	bool "Internal reference driven on VREF+"
+	---help---
+		The buffer is on and drives VREF+ at the selected voltage.  See
+		the warning of STM32_VREFBUF: VREF+ must not be connected to a
+		supply.
+
+endchoice # VREFBUF mode
+
+choice
+	prompt "VREFBUF output voltage"
+	default STM32_VREFBUF_SCALE_2V5
+	depends on STM32_VREFBUF_INTERNAL
+
+config STM32_VREFBUF_SCALE_2V5
+	bool "2.5 V (VDDA >= 2.8 V)"
+
+config STM32_VREFBUF_SCALE_2V048
+	bool "2.048 V (VDDA >= 2.4 V)"
+
+config STM32_VREFBUF_SCALE_1V8
+	bool "1.8 V (VDDA >= 2.1 V)"
+
+endchoice # VREFBUF output voltage
+
+endif # STM32_VREFBUF
+
 menu "I3C Configuration"
 	depends on STM32_I3C
 

@@ -705,7 +705,7 @@ static inline void rcc_enableapb3(void)
   regval |= RCC_APB3ENR_LPTIM6EN;
 #endif
 
-#ifdef CONFIG_STM32_VREF
+#if defined(CONFIG_STM32_VREF) || defined(CONFIG_STM32_VREFBUF)
   /* Bit 20: VREF clock enable */
 
   regval |= RCC_APB3ENR_VREFEN;

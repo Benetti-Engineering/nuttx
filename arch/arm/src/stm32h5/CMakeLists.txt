@@ -110,6 +110,10 @@ if(CONFIG_CRYPTO_CRYPTODEV_HARDWARE)
   endif()
 endif()
 
+if(CONFIG_STM32_VREFBUF)
+  list(APPEND SRCS stm32_vrefbuf.c)
+endif()
+
 # Required chip type specific files
 
 if(CONFIG_STM32_STM32H5XXXX)

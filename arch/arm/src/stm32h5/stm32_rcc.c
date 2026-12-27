@@ -39,6 +39,10 @@
 #include "hardware/stm32_flash.h"
 #include "stm32.h"
 
+#ifdef CONFIG_STM32_VREFBUF
+#  include "stm32_vrefbuf.h"
+#endif
+
 /****************************************************************************
  * Pre-processor Definitions
  ****************************************************************************/
@@ -208,6 +212,12 @@ void stm32_clockconfig(void)
   /* Enable peripheral clocking */
 
   stm32_rcc_enableperipherals();
+
+#ifdef CONFIG_STM32_VREFBUF
+  /* Set up the voltage reference before the ADC and DAC are used */
+
+  stm32_vrefbuf_initialize();
+#endif
 }
 
 /****************************************************************************

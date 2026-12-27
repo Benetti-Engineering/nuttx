@@ -118,6 +118,10 @@ CHIP_CSRCS += stm32_crc.c
 endif
 endif
 
+ifeq ($(CONFIG_STM32_VREFBUF),y)
+CHIP_CSRCS += stm32_vrefbuf.c
+endif
+
 ifeq ($(CONFIG_PM),y)
 CHIP_CSRCS += stm32_pmstandby.c stm32_pmstop.c
 ifneq ($(CONFIG_ARCH_CUSTOM_PMINIT),y)
