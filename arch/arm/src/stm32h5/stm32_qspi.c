@@ -53,6 +53,7 @@
 
 #include "arm_internal.h"
 
+#include "stm32_dcache.h"
 #include "stm32_gpio.h"
 #include "stm32_rcc.h"
 #include "hardware/stm32_qspi.h"
@@ -134,6 +135,14 @@
 /* DMA timeout.  The value is not critical; we just don't want the system to
  * hang in the event that a DMA does not finish.
  */
+
+/* Size of the memory-mapped window cached by DCACHE1 */
+
+#if CONFIG_STM32_QSPI_FLASH_SIZE > STM32_OCTOSPI1_SIZE
+#  define QSPI_MEMMAP_SIZE STM32_OCTOSPI1_SIZE
+#else
+#  define QSPI_MEMMAP_SIZE CONFIG_STM32_QSPI_FLASH_SIZE
+#endif
 
 #define DMA_TIMEOUT_MS    (800)
 #define DMA_TIMEOUT_TICKS MSEC2TICK(DMA_TIMEOUT_MS)
@@ -2725,6 +2734,12 @@ void stm32_qspi_enter_memorymapped(struct qspi_dev_s *dev,
   qspi_ccrconfig(priv, &xctn, CR_FMODE_MEMMAP);
   priv->memmap = true;
 
+#ifdef CONFIG_STM32_DCACHE1
+  /* Drop the lines cached before the flash content could change */
+
+  stm32_dcache_invalidate_range(STM32_OCTOSPI1_BANK, QSPI_MEMMAP_SIZE);
+#endif
+
   /* we should be in memory mapped mode now */
 
   qspi_dumpregs(priv, "After memory mapped:");
@@ -2772,6 +2787,14 @@ void stm32_qspi_exit_memorymapped(struct qspi_dev_s *dev)
               STM32_QUADSPI_FCR_OFFSET);
 
   priv->memmap = false;
+
+#ifdef CONFIG_STM32_DCACHE1
+  /* The flash may now be erased or programmed in indirect mode: the
+   * cached copy of the window must not be used any more.
+   */
+
+  stm32_dcache_invalidate_range(STM32_OCTOSPI1_BANK, QSPI_MEMMAP_SIZE);
+#endif
 
   qspi_lock(dev, false);
 }

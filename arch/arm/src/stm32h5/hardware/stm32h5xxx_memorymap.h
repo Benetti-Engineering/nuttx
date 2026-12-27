@@ -37,6 +37,7 @@
 #define STM32_FSMC_BASE34     0x80000000    /* 0x80000000-0x8fffffff: 512Mb FSMC bank3 / QSPI  block */
 #define STM32_FMC_BANK3       0x80000000    /* 0x80000000-0x8fffffff: 256Mb NAND FLASH */
 #define STM32_OCTOSPI1_BANK   0x90000000    /* 0x90000000-0x9fffffff: 256Mb QUADSPI */
+#define STM32_OCTOSPI1_SIZE   0x10000000    /* OCTOSPI1 memory-mapped window size */
 #define STM32_CORTEX_BASE     0xE0000000    /* 0xe0000000-0xffffffff: 512Mb Cortex-M4 block */
 
 #define STM32_REGION_MASK     0xF0000000
