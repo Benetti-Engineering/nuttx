@@ -68,7 +68,10 @@ USB FS      PA11 (DM), PA12 (DP)                        Device or host
 UCPD1       PB13 (CC1), PB14 (CC2, D1)                  ``/dev/typec0``,
                                                         external receptacle
 OCTOSPI1    PB2 (CLK), PB10 (NCS), PB1 (IO0),           External flash,
-            PB0 (IO1), PC2 (IO2), PA1 (IO3)             Quad-SPI mode
+            PB0 (IO1), PC2 (IO2), PA1 (IO3)             Quad-SPI mode,
+                                                        mapped at 0x90000000
+DCACHE1     Internal                                    External memories
+OTFDEC1     Internal                                    OCTOSPI1 window
 SDMMC1      PC8..PC11 (D0..D3), PC12 (CK), PD2 (CMD)    External card slot
 FLASH       Internal                                    ``/dev/progmem0``
 EDATA       Internal                                    ``/dev/edata0``
@@ -310,6 +313,64 @@ NSH with a W25QxxxJV quad-SPI NOR flash on OCTOSPI1, registered as
 OCTOSPI1 pins.  It can be formatted and mounted with LittleFS::
 
     nsh> mount -t littlefs -o autoformat /dev/qspiflash0 /mnt
+
+qspixip
+-------
+
+The ``qspiflash`` configuration, wired the same way, with the flash also
+mapped at 0x90000000 (``CONFIG_NUCLEO_H533RE_QSPI_XIP``) and DCACHE1
+enabled.  Once ``/dev/qspiflash0`` is registered, OCTOSPI1 is put in
+memory-mapped mode with the quad I/O fast read command (0xeb, 0xec for
+4-byte addresses) and the dummy cycles that the W25QxxxJV driver uses.
+
+Erasing and programming need the indirect mode of OCTOSPI1, so
+``/dev/qspiflash0`` leaves the memory-mapped mode for each of its
+operations, reads included, and enters it again afterwards; the cached
+copy of the window in DCACHE1 is invalidated each time.  The window must
+not be accessed while an operation runs: code cannot be executed from the
+flash while ``/dev/qspiflash0`` is in use.
+
+To check it, compare the window with the flash read through the MTD
+driver, for example after mounting LittleFS and writing a file::
+
+    nsh> mount -t littlefs -o autoformat /dev/qspiflash0 /mnt
+    nsh> echo "Hello from the QSPI flash" > /mnt/hello.txt
+    nsh> umount /mnt
+    nsh> hexdump /dev/qspiflash0 count=64
+    nsh> xd 90000000 64
+
+The two dumps must show the same bytes.
+
+qspiotfdec
+----------
+
+The ``qspixip`` configuration plus OTFDEC1
+(``CONFIG_NUCLEO_H533RE_OTFDEC_DEMO``).  Region 1 of OTFDEC1 covers
+``CONFIG_NUCLEO_H533RE_OTFDEC_SIZE`` bytes (4 KiB by default) from
+``CONFIG_NUCLEO_H533RE_OTFDEC_OFFSET`` (0 by default) in the flash, in
+AES-CTR mode with the key ``CONFIG_NUCLEO_H533RE_OTFDEC_KEY`` and the
+nonce ``CONFIG_NUCLEO_H533RE_OTFDEC_NONCE``.
+
+.. warning::
+
+   The key is a test key, stored in clear in the configuration and in the
+   firmware image.  Never use this to protect real data or code.
+
+With ``CONFIG_NUCLEO_H533RE_OTFDEC_PATTERN``, enabled here, the board
+programs the region at boot unless it already reads back decrypted: it
+encrypts a text pattern with the encryption mode of OTFDEC1
+(``stm32_otfdec_encrypt()``), erases the region and programs the cipher
+text through ``/dev/qspiflash0``.  This overwrites the start of the flash:
+do not use LittleFS on ``/dev/qspiflash0`` with this configuration.  The
+flash then holds the cipher text and the window shows the plain text::
+
+    nsh> hexdump /dev/qspiflash0 count=64
+    nsh> xd 90000000 64
+
+The first dump shows random-looking bytes, the second the pattern
+"OTFDEC test pattern: plain text".  Board code can encrypt other data the
+same way, for the address it will be stored at, and program it to the
+flash; with another key or nonce the window shows other bytes.
 
 i3c
 ---
